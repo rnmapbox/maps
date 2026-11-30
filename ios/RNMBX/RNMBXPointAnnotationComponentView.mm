@@ -131,6 +131,7 @@ using namespace facebook::react;
   RNMBX_OPTIONAL_PROP_NSString(id)
   RNMBX_OPTIONAL_PROP_NSDictionary(anchor)
   RNMBX_REMAP_OPTIONAL_PROP_BOOL(selected, reactSelected)
+  RNMBX_OPTIONAL_PROP_NSNumber(priority)
 
   [super updateProps:props oldProps:oldProps];
 }

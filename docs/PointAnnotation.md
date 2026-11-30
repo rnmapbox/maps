@@ -67,6 +67,20 @@ Enable or disable dragging. Defaults to false.
   _defaults to:_ `false`
 
   
+### priority
+
+```tsx
+number
+```
+Sets the order this annotation is drawn in, relative to other point
+annotations. When annotations overlap, higher priority annotations are
+drawn above lower priority annotations. Negative values are allowed.
+
+When no annotation sets a priority, annotations use the map's default
+order.
+
+[Point Annotation Priority](../examples/Annotations/PointAnnotationPriority)
+  
 ### coordinate
 
 ```tsx
