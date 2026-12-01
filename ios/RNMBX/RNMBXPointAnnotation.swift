@@ -72,6 +72,30 @@ public class RNMBXPointAnnotation : RNMBXInteractiveElement {
     }
   }
   
+  @objc public var iconOpacity: NSNumber? = nil {
+    didSet {
+      // Skip updating the annotation when the opacity hasn't changed
+      guard iconOpacity != oldValue else {
+        return
+      }
+      update { annotation in
+        annotation.iconOpacity = iconOpacity?.doubleValue ?? 1
+      }
+    }
+  }
+
+  @objc public var iconSize: NSNumber? = nil {
+    didSet {
+      // Skip updating the annotation when the size hasn't changed
+      guard iconSize != oldValue else {
+        return
+      }
+      update { annotation in
+        annotation.iconSize = iconSize?.doubleValue ?? 1
+      }
+    }
+  }
+
   func _updateAnchor(_ annotation: inout PointAnnotation) {
     if !anchor.isEmpty {
       if let image = annotation.image {
