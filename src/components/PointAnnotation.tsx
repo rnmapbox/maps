@@ -63,6 +63,16 @@ type Props = BaseProps & {
   draggable?: boolean;
 
   /**
+   * Sets the order this annotation is drawn in, relative to other point
+   * annotations. When annotations overlap, higher priority annotations are
+   * drawn above lower priority annotations. Negative values are allowed.
+   *
+   * When no annotation sets a priority, annotations use the map's default
+   * order.
+   */
+  priority?: number;
+
+  /**
    * The center point (specified as a map coordinate) of the annotation.
    */
   coordinate: Position;
@@ -228,6 +238,7 @@ class PointAnnotation extends NativeBridgeComponent(
       anchor: this.props.anchor,
       selected: this.props.selected,
       draggable: this.props.draggable,
+      priority: this.props.priority,
       style: [this.props.style, styles.container],
       onMapboxPointAnnotationSelected: this._onSelected,
       onMapboxPointAnnotationDeselected: this._onDeselected,

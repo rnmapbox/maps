@@ -6653,6 +6653,13 @@
         "description": "Enable or disable dragging. Defaults to false."
       },
       {
+        "name": "priority",
+        "required": false,
+        "type": "number",
+        "default": "none",
+        "description": "Sets the order this annotation is drawn in, relative to other point\nannotations. When annotations overlap, higher priority annotations are\ndrawn above lower priority annotations. Negative values are allowed.\n\nWhen no annotation sets a priority, annotations use the map's default\norder."
+      },
+      {
         "name": "coordinate",
         "required": true,
         "type": "Position",
