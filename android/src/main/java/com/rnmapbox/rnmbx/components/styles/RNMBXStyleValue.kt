@@ -135,14 +135,13 @@ class RNMBXStyleValue(key: String?, config: ReadableMap) {
         get() {
             if ("hashmap" == mPayload!!.getString("type")) {
                 val keyValues = mPayload.getArray("value")
-                val result = WritableNativeMap()
+                // Java-only maps: a WritableNativeMap only merges a ReadableNativeMap, and the
+                // layer's style is a Java-only map (DetachedReadableMap).
+                val result = JavaOnlyMap()
                 for (i in 0 until keyValues!!.size()) {
                     val keyValue = keyValues.getArray(i)
                     val stringKey = keyValue?.getMap(0)?.getString("value")
-                    val value = WritableNativeMap()
-                    if (keyValue != null) {
-                        keyValue.getMap(1)?.let { value.merge(it) }
-                    }
+                    val value = keyValue?.getMap(1)?.let { JavaOnlyMap.deepClone(it) } ?: JavaOnlyMap()
                     result.putMap(stringKey!!, value)
                 }
                 return result
