@@ -28,6 +28,8 @@ import java.nio.file.Files
 import java.nio.file.Paths
 import java.nio.file.StandardCopyOption
 import java.util.concurrent.CountDownLatch
+import java.util.concurrent.atomic.AtomicInteger
+import java.util.concurrent.atomic.AtomicReference
 
 import com.rnmapbox.rnmbx.v11compat.offlinemanager.*
 import com.rnmapbox.rnmbx.v11compat.resourceoption.getMapboxAccessToken
@@ -534,66 +536,34 @@ class RNMBXOfflineModule(private val mReactContext: ReactApplicationContext) :
 
     @ReactMethod
     fun resetDatabase(promise: Promise) {
-        tileStore.getAllTileRegions { expected ->
-            val tileRegions = expected.value
-            if (tileRegions == null) {
-                Logger.w(LOG_TAG, "resetDatabase: error: ${expected.error}")
-                promise.reject(Error(expected.error?.message ?: "n/a"))
-                return@getAllTileRegions
-            }
-
-            fun removeStylePacks() {
-                offlineManager.getAllStylePacks { stylePacksResult ->
-                    val stylePacks = stylePacksResult.value
-                    if (stylePacks == null) {
-                        Logger.w(LOG_TAG, "resetDatabase: error: ${stylePacksResult.error}")
-                        promise.reject(Error(stylePacksResult.error?.message ?: "n/a"))
-                        return@getAllStylePacks
-                    }
-
-                    if (stylePacks.isEmpty()) {
-                        promise.resolve(null)
-                        return@getAllStylePacks
-                    }
-
-                    val remaining = java.util.concurrent.atomic.AtomicInteger(stylePacks.size)
-                    val failed = java.util.concurrent.atomic.AtomicBoolean(false)
-                    stylePacks.forEach { stylePack ->
-                        offlineManager.removeStylePack(stylePack.styleURI, object : StylePackCallback {
-                            override fun run(result: Expected<StylePackError, StylePack>) {
-                                val removed = result.value
-                                if (removed == null && failed.compareAndSet(false, true)) {
-                                    promise.reject(Error(result.error?.message ?: "n/a"))
-                                } else if (remaining.decrementAndGet() == 0 && !failed.get()) {
-                                    promise.resolve(null)
-                                }
-                            }
-                        })
-                    }
-                }
-            }
-
-            if (tileRegions.isEmpty()) {
-                removeStylePacks()
-                return@getAllTileRegions
-            }
-
-            val remaining = java.util.concurrent.atomic.AtomicInteger(tileRegions.size)
-            val failed = java.util.concurrent.atomic.AtomicBoolean(false)
-            tileRegions.forEach { tileRegion ->
-                tileStore.removeTileRegion(tileRegion.id, object : TileRegionCallback {
-                    override fun run(result: Expected<TileRegionError, TileRegion>) {
-                        val removed = result.value
-                        if (removed == null && failed.compareAndSet(false, true)) {
-                            promise.reject(Error(result.error?.message ?: "n/a"))
-                        } else if (remaining.decrementAndGet() == 0 && !failed.get()) {
-                            removeStylePacks()
-                        }
-                    }
-                })
+        val operations = OperationCountdown(2) { error ->
+            if (error == null) {
+                promise.resolve(null)
+            } else {
+                Logger.w(LOG_TAG, "resetDatabase: error: $error")
+                promise.reject(Error(error))
             }
         }
 
+        tileStore.getAllTileRegions { regions ->
+            regions.value?.forEach { region ->
+                operations.start()
+                tileStore.removeTileRegion(region.id) { removed ->
+                    operations.finish(removed.error?.takeIf { it.type != TileRegionErrorType.DOES_NOT_EXIST }?.message)
+                }
+            }
+            operations.finish(regions.error?.message)
+        }
+
+        offlineManager.getAllStylePacks { stylePacks ->
+            stylePacks.value?.forEach { stylePack ->
+                operations.start()
+                offlineManager.removeStylePack(stylePack.styleURI) { removed ->
+                    operations.finish(removed.error?.takeIf { it.type != StylePackErrorType.DOES_NOT_EXIST }?.message)
+                }
+            }
+            operations.finish(stylePacks.error?.message)
+        }
     }
 
     @ReactMethod
@@ -681,6 +651,23 @@ class RNMBXOfflineModule(private val mReactContext: ReactApplicationContext) :
         const val OFFLINE_ERROR = "MapboxOfflineRegionError"
         const val OFFLINE_PROGRESS = "MapboxOfflineRegionProgress"
 
+    }
+}
+
+/** Calls [onFinished] once, with the first error if any, when all operations have finished. */
+private class OperationCountdown(initialCount: Int, private val onFinished: (String?) -> Unit) {
+    private val remaining = AtomicInteger(initialCount)
+    private val firstError = AtomicReference<String?>()
+
+    fun start() {
+        remaining.incrementAndGet()
+    }
+
+    fun finish(error: String?) {
+        error?.let { firstError.compareAndSet(null, it) }
+        if (remaining.decrementAndGet() == 0) {
+            onFinished(firstError.get())
+        }
     }
 }
 

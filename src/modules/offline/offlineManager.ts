@@ -69,9 +69,8 @@ type ErrorListener = (pack: OfflinePack, err: OfflinePackError) => void;
 class OfflineManager {
   private _hasInitialized: boolean;
   private _offlinePacks: Record<string, OfflinePack>;
-  private _cacheRevision = 0;
-  private _refreshId = 0;
-  private _appliedRefreshId = 0;
+  /** Created packs that native doesn't list yet, because their download hasn't started. */
+  private _unlistedPackNames = new Set<string>();
   private _progressListeners: Record<string, ProgressListener>;
   private _errorListeners: Record<string, ErrorListener>;
   public subscriptionProgress: EventSubscription | null;
@@ -131,7 +130,7 @@ class OfflineManager {
     const nativeOfflinePack =
       await MapboxOfflineManager.createPack(packOptions);
     this._offlinePacks[packOptions.name] = new OfflinePack(nativeOfflinePack);
-    this._cacheRevision++;
+    this._unlistedPackNames.add(packOptions.name);
   }
 
   /**
@@ -178,7 +177,7 @@ class OfflineManager {
     if (offlinePack) {
       await MapboxOfflineManager.deletePack(name);
       delete this._offlinePacks[name];
-      this._cacheRevision++;
+      this._unlistedPackNames.delete(name);
     }
   }
 
@@ -250,11 +249,10 @@ class OfflineManager {
    * @return {void}
    */
   async resetDatabase(): Promise<void> {
-    this._cacheRevision++;
     await MapboxOfflineManager.resetDatabase();
     this._offlinePacks = {};
-    this._cacheRevision++;
-    await this._initialize(true, true);
+    this._unlistedPackNames.clear();
+    await this._initialize(true);
   }
 
   /**
@@ -266,7 +264,7 @@ class OfflineManager {
    * @return {Array<OfflinePack>}
    */
   async getPacks(): Promise<OfflinePack[]> {
-    await this._initialize(true, true);
+    await this._initialize(true);
     return Object.keys(this._offlinePacks).map(
       (name) => this._offlinePacks[name]!,
     );
@@ -410,36 +408,24 @@ class OfflineManager {
     }
   }
 
-  async _initialize(
-    forceInit?: boolean,
-    replaceExistingPacks = false,
-  ): Promise<boolean> {
+  async _initialize(forceInit?: boolean): Promise<boolean> {
     if (this._hasInitialized && !forceInit) {
       return true;
     }
 
-    const cacheRevision = this._cacheRevision;
-    const refreshId = ++this._refreshId;
     const nativeOfflinePacks = await MapboxOfflineManager.getPacks();
 
-    // Only an applied newer refresh or a mutation makes this snapshot obsolete.
-    if (
-      cacheRevision !== this._cacheRevision ||
-      refreshId < this._appliedRefreshId
-    ) {
-      return true;
-    }
-    const offlinePacks: Record<string, OfflinePack> = replaceExistingPacks
-      ? {}
-      : this._offlinePacks;
-
+    const offlinePacks: Record<string, OfflinePack> = {};
     for (const nativeOfflinePack of nativeOfflinePacks) {
       const offlinePack = new OfflinePack(nativeOfflinePack);
       offlinePacks[offlinePack.name] = offlinePack;
+      this._unlistedPackNames.delete(offlinePack.name);
     }
-
+    this._unlistedPackNames.forEach((name) => {
+      offlinePacks[name] = this._offlinePacks[name]!;
+    });
     this._offlinePacks = offlinePacks;
-    this._appliedRefreshId = refreshId;
+
     this._hasInitialized = true;
     return true;
   }
@@ -456,6 +442,7 @@ class OfflineManager {
 
     // cleanup listeners now that they are no longer needed
     if (state === RNMBXModule.OfflinePackDownloadState.Complete) {
+      this._unlistedPackNames.delete(name);
       this.unsubscribe(name);
     }
   }

@@ -69,18 +69,29 @@ describe('offlineManager', () => {
     expect(offlinePack).toBeFalsy();
   });
 
-  it('should remove packs from the cache when a native refresh returns an empty list', async () => {
+  it('should have no packs after resetDatabase', async () => {
+    NativeModules.RNMBXOfflineModule.resetDatabase = jest.fn();
     await MapboxGL.offlineManager.createPack(packOptions);
 
-    const getPacksSpy = jest
-      .spyOn(NativeModules.RNMBXOfflineModule, 'getPacks')
-      .mockResolvedValue([]);
+    await MapboxGL.offlineManager.resetDatabase();
 
-    try {
-      expect(await MapboxGL.offlineManager.getPacks()).toEqual([]);
-    } finally {
-      getPacksSpy.mockRestore();
-    }
+    expect(await MapboxGL.offlineManager.getPacks()).toEqual([]);
+  });
+
+  it('should keep a created pack until it is removed natively', async () => {
+    const getNames = async () =>
+      (await MapboxGL.offlineManager.getPacks()).map((pack) => pack.name);
+    await MapboxGL.offlineManager.createPack(packOptions);
+    expect(await getNames()).toEqual([packOptions.name]);
+
+    const spy = jest
+      .spyOn(NativeModules.RNMBXOfflineModule, 'getPacks')
+      .mockResolvedValueOnce([
+        { metadata: JSON.stringify({ name: packOptions.name }) },
+      ]);
+    expect(await getNames()).toEqual([packOptions.name]);
+    expect(await getNames()).toEqual([]);
+    spy.mockRestore();
   });
 
   it('should migrate offline cache', async () => {

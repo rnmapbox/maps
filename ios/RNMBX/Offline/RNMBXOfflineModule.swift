@@ -301,73 +301,51 @@ class RNMBXOfflineModule: RCTEventEmitter {
 
   @objc
   func resetDatabase(_ resolve: @escaping RCTPromiseResolveBlock, rejecter: @escaping RCTPromiseRejectBlock) {
-    self.tileStore.allTileRegions { result in
-      switch result {
-      case .success(let regions):
-        let removals = DispatchGroup()
-        let errorLock = NSLock()
-        var removalError: Error?
+    // the lazily created offlineManager must always be called from the thread that created it
+    DispatchQueue.main.async {
+      let operations = DispatchGroup()
+      var firstError: Error?
 
-        func recordRemovalError(_ error: Error) {
-          errorLock.lock()
-          if removalError == nil {
-            removalError = error
+      func finish<T>(_ result: Result<T, Error>) {
+        DispatchQueue.main.async {
+          switch result {
+          case .success, .failure(TileRegionError.doesNotExist), .failure(StylePackError.doesNotExist):
+            break
+          case .failure(let error):
+            firstError = firstError ?? error
           }
-          errorLock.unlock()
+          operations.leave()
         }
+      }
 
-        regions.forEach { region in
-          removals.enter()
-          self.tileStore.removeRegion(forId: region.id) { result in
-            if case .failure(let error) = result {
-              recordRemovalError(error)
-            }
-            removals.leave()
-          }
+      operations.enter()
+      self.tileStore.allTileRegions { result in
+        (try? result.get())?.forEach { region in
+          operations.enter()
+          self.tileStore.removeRegion(forId: region.id) { finish($0) }
         }
+        finish(result)
+      }
 
-        // Continue style-pack work on the module's main queue.
-        removals.notify(queue: .main) {
-          if let error = removalError {
-            rejecter("RNMBXOfflineModule.resetDatabase/removeTileRegion", error.localizedDescription, error)
-            return
-          }
-
-          self.offlineManager.allStylePacks { result in
-            switch result {
-            case .success(let packs):
-              let stylePackRemovals = DispatchGroup()
-              packs.forEach { pack in
-                guard let url = logged("RNMBXOfflineModule.resetDatabase invalid styleURI", fn: { URL(string: pack.styleURI) }),
-                      let styleUri = logged("RNMBXOfflineModule.resetDatabase invalid styleURI2", fn: { StyleURI(url: url) }) else {
-                  return
-                }
-
-                stylePackRemovals.enter()
-                self.offlineManager.removeStylePack(for: styleUri) { result in
-                  if case .failure(let error) = result {
-                    recordRemovalError(error)
-                  }
-                  stylePackRemovals.leave()
-                }
-              }
-
-              stylePackRemovals.notify(queue: .main) {
-                if let error = removalError {
-                  rejecter("RNMBXOfflineModule.resetDatabase/removeStylePack", error.localizedDescription, error)
-                } else {
-                  resolve(nil)
-                }
-              }
-            case .failure(let error):
-              Logger.log(level:.error, message: "RNMBXOfflineModule.resetDatabase/allStylePacks \(error.localizedDescription) \(error)")
-              rejecter("RNMBXOfflineModule.resetDatabase/allStylePacks", error.localizedDescription, error)
-            }
+      operations.enter()
+      self.offlineManager.allStylePacks { result in
+        (try? result.get())?.forEach { pack in
+          if let url = logged("RNMBXOfflineModule.resetDatabase invalid styleURI",fn: { return URL(string: pack.styleURI) }),
+             let styleUri = logged("RNMBXOfflineModule.resetDatabase invalid styleURI2", fn: { return StyleURI(url: url) }) {
+            operations.enter()
+            self.offlineManager.removeStylePack(for: styleUri) { finish($0) }
           }
         }
-      case .failure(let error):
-        Logger.log(level:.error, message: "RNMBXOfflineModule.resetDatabase/allTileRegions \(error.localizedDescription) \(error)")
-        rejecter("RNMBXOfflineModule.resetDatabase/allTileRegions", error.localizedDescription, error)
+        finish(result)
+      }
+
+      operations.notify(queue: .main) {
+        if let error = firstError {
+          Logger.log(level:.error, message: "RNMBXOfflineModule.resetDatabase \(error.localizedDescription) \(error)")
+          rejecter("RNMBXOfflineModule.resetDatabase", error.localizedDescription, error)
+        } else {
+          resolve(nil)
+        }
       }
     }
   }
