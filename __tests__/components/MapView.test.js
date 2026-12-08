@@ -213,5 +213,11 @@ describe('MapView', () => {
       const props = renderNativeProps({ attributionTintColor: 'red' });
       expect(props.attributionTintColor).toBe(processColor('red'));
     });
+
+    // Native code restores the SDK default color when no color arrives.
+    test('does not pass attributionTintColor unless set', () => {
+      const props = renderNativeProps({});
+      expect(props.attributionTintColor).toBeUndefined();
+    });
   });
 });
