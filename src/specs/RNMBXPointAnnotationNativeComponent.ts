@@ -29,6 +29,8 @@ export interface NativeProps extends ViewProps {
   id: UnsafeMixed<string>;
   anchor: UnsafeMixed<any>;
   selected: UnsafeMixed<boolean>;
+  iconOpacity?: UnsafeMixed<number>;
+  iconSize?: UnsafeMixed<number>;
 
   onMapboxPointAnnotationDeselected: DirectEventHandler<OnMapboxPointAnnotationDeselectedEventType>;
   onMapboxPointAnnotationDrag: DirectEventHandler<OnMapboxPointAnnotationDragEventType>;

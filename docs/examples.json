@@ -875,6 +875,20 @@
       },
       {
         "metadata": {
+          "title": "Point Annotation Opacity and Size",
+          "tags": [
+            "PointAnnotation",
+            "PointAnnotation#iconOpacity",
+            "PointAnnotation#iconSize"
+          ],
+          "docs": "\nChanges a point annotation's `iconOpacity` and `iconSize`. The annotation scales around its `anchor`.\n"
+        },
+        "fullPath": "example/src/examples/Annotations/PointAnnotationOpacityAndSize.tsx",
+        "relPath": "Annotations/PointAnnotationOpacityAndSize.tsx",
+        "name": "PointAnnotationOpacityAndSize"
+      },
+      {
+        "metadata": {
           "title": "Show Point Annotations",
           "tags": [
             "PointAnnotation",

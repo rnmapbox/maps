@@ -94,6 +94,16 @@ class RNMBXPointAnnotationManager(reactApplicationContext: ReactApplicationConte
         annotation.setDraggable(draggable.asBoolean())
     }
 
+    @ReactProp(name = "iconOpacity")
+    override fun setIconOpacity(annotation: RNMBXPointAnnotation, iconOpacity: Dynamic) {
+        annotation.setIconOpacity(if (iconOpacity.isNull) 1.0 else iconOpacity.asDouble())
+    }
+
+    @ReactProp(name = "iconSize")
+    override fun setIconSize(annotation: RNMBXPointAnnotation, iconSize: Dynamic) {
+        annotation.setIconSize(if (iconSize.isNull) 1.0 else iconSize.asDouble())
+    }
+
     companion object {
         const val REACT_CLASS = "RNMBXPointAnnotation"
     }
