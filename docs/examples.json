@@ -42,7 +42,8 @@
           "tags": [
             "offlineManager#createPack",
             "offlineManager#getPack",
-            "offlineManager#getPacks"
+            "offlineManager#getPacks",
+            "offlineManager#getStylePack"
           ],
           "docs": "\nDemonstrates basic use of offlineManager api.\n"
         },

@@ -119,6 +119,10 @@ class RNMBXOfflineModule(private val mReactContext: ReactApplicationContext) :
         }
     }
 
+    // An OfflineManager only answers on the thread that created it, so getStylePack makes
+    // its own; this set keeps each one alive until its callback runs.
+    private val stylePackManagers = java.util.Collections.synchronizedSet(mutableSetOf<OfflineManager>())
+
     override fun getName(): String {
         return REACT_CLASS
     }
@@ -193,6 +197,34 @@ class RNMBXOfflineModule(private val mReactContext: ReactApplicationContext) :
                 }
             } ?: run {
                 promise.reject(LOG_TAG, expected.error!!.message)
+            }
+        }
+    }
+
+    @ReactMethod
+    fun getStylePack(styleURI: String, promise: Promise) {
+        val manager = getOfflineManager(tileStore) { RNMBXModule.getAccessToken(mReactContext) }
+        stylePackManagers.add(manager)
+        manager.getStylePack(styleURI) { expected ->
+            stylePackManagers.remove(manager)
+            val stylePack = expected.value
+            val error = expected.error
+            if (stylePack != null) {
+                val result = writableMapOf(
+                    "styleURI" to stylePack.styleURI,
+                    "requiredResourceCount" to stylePack.requiredResourceCount,
+                    "completedResourceCount" to stylePack.completedResourceCount,
+                    "completedResourceSize" to stylePack.completedResourceSize,
+                )
+                stylePack.expires?.let {
+                    val format = java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ssXXX", java.util.Locale.US)
+                    result.putString("expires", format.format(it))
+                }
+                promise.resolve(result)
+            } else if (error?.type == StylePackErrorType.DOES_NOT_EXIST) {
+                promise.resolve(null)
+            } else {
+                promise.reject(LOG_TAG, error?.message ?: "$LOG_TAG neither value nor error in expected")
             }
         }
     }

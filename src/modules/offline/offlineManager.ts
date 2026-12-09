@@ -42,6 +42,14 @@ export type OfflineProgressStatus =
       metadata?: Record<string, unknown>;
     };
 
+export type StylePack = {
+  styleURI: string;
+  requiredResourceCount: number;
+  completedResourceCount: number;
+  completedResourceSize: number;
+  expires?: string;
+};
+
 export type OfflinePackError = {
   name: string;
   message: string;
@@ -277,6 +285,23 @@ class OfflineManager {
   async getPack(name: string): Promise<OfflinePack | undefined> {
     await this._initialize(true);
     return this._offlinePacks[name];
+  }
+
+  /**
+   * Returns the style package stored for a style, or undefined if there is none.
+   * A style package holds the style, sprite and glyphs a style needs offline. createPack loads one
+   * next to the pack's tiles, and every pack that uses the same style shares it.
+   * Its requiredResourceCount and completedResourceCount tell whether it is complete.
+   *
+   * @example
+   * const stylePack = await Mapbox.offlineManager.getStylePack('mapbox://styles/mapbox/streets-v12');
+   *
+   * @param  {String}  styleURL  The URL of the style package's style.
+   * @return {StylePack | undefined}
+   */
+  async getStylePack(styleURL: string): Promise<StylePack | undefined> {
+    const stylePack = await MapboxOfflineManager.getStylePack(styleURL);
+    return stylePack ?? undefined;
   }
 
   /**
