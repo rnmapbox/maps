@@ -53,7 +53,7 @@ public class RNMBXRasterLayer: RNMBXLayer {
   }
 
   override func apply(style : Style) throws {
-    try style.updateLayer(withId: id, type: LayerType.self) { (layer : inout RasterLayer) in
+    try updateStyleLayer(style, type: LayerType.self) { (layer : inout RasterLayer) in
       if self.styleLayer != nil {
         self.setOptions(&self.styleLayer!)
       }
@@ -76,7 +76,7 @@ public class RNMBXRasterLayer: RNMBXLayer {
           reactStyle: reactStyle,
           oldReactStyle: oldReactStyle,
           applyUpdater:{ (updater) in logged("RNMBXRasterLayer.updateLayer") {
-            try style.updateLayer(withId: self.id, type: LayerType.self) { (layer: inout LayerType) in updater(&layer) }
+            try self.updateStyleLayer(style, type: LayerType.self) { (layer: inout LayerType) in updater(&layer) }
           }},
           isValid: { return self.isAddedToMap() }
         )

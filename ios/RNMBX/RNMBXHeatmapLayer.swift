@@ -58,7 +58,7 @@ public class RNMBXHeatmapLayer: RNMBXVectorLayer {
   }
 
   override func apply(style : Style) throws {
-    try style.updateLayer(withId: id, type: LayerType.self) { (layer : inout HeatmapLayer) in
+    try updateStyleLayer(style, type: LayerType.self) { (layer : inout HeatmapLayer) in
       if self.styleLayer != nil {
         self.setOptions(&self.styleLayer!)
       }
@@ -81,7 +81,7 @@ public class RNMBXHeatmapLayer: RNMBXVectorLayer {
           reactStyle: reactStyle,
           oldReactStyle: oldReactStyle,
           applyUpdater: { (updater) in logged("RNMBXHeatmapLayer.updateLayer") {
-            try style.updateLayer(withId: self.id, type: LayerType.self) { (layer: inout HeatmapLayer) in updater(&layer) }
+            try self.updateStyleLayer(style, type: LayerType.self) { (layer: inout HeatmapLayer) in updater(&layer) }
           }},
           isValid: { return self.isAddedToMap() }
         )

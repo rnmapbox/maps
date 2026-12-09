@@ -52,7 +52,7 @@ public class RNMBXHillshadeLayer: RNMBXLayer {
   }
 
   override func apply(style : Style) throws {
-    try style.updateLayer(withId: id, type: LayerType.self) { (layer : inout HillshadeLayer) in
+    try updateStyleLayer(style, type: LayerType.self) { (layer : inout HillshadeLayer) in
       if self.styleLayer != nil {
         self.setOptions(&self.styleLayer!)
       }
@@ -75,7 +75,7 @@ public class RNMBXHillshadeLayer: RNMBXLayer {
           reactStyle: reactStyle,
           oldReactStyle: oldReactStyle,
           applyUpdater:{ (updater) in logged("RNMBXHillshadeLayer.updateLayer") {
-            try style.updateLayer(withId: self.id, type: LayerType.self) { (layer: inout LayerType) in updater(&layer) }
+            try self.updateStyleLayer(style, type: LayerType.self) { (layer: inout LayerType) in updater(&layer) }
           }},
           isValid: { return self.isAddedToMap() }
         )

@@ -39,7 +39,7 @@
   }
 
   override func apply(style : Style) throws {
-    try style.updateLayer(withId: id, type: LayerType.self) { (layer : inout <%= layerType %>Layer) in
+    try updateStyleLayer(style, type: LayerType.self) { (layer : inout <%= layerType %>Layer) in
       if self.styleLayer != nil {
         self.setOptions(&self.styleLayer!)
       }

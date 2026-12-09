@@ -59,7 +59,7 @@ public class RNMBXFillLayer: RNMBXVectorLayer {
   }
 
   override func apply(style : Style) throws {
-    try style.updateLayer(withId: id, type: LayerType.self) { (layer : inout FillLayer) in
+    try updateStyleLayer(style, type: LayerType.self) { (layer : inout FillLayer) in
       if self.styleLayer != nil {
         self.setOptions(&self.styleLayer!)
       }
@@ -82,7 +82,7 @@ public class RNMBXFillLayer: RNMBXVectorLayer {
           reactStyle: reactStyle,
           oldReactStyle: oldReactStyle,
           applyUpdater: { (updater) in logged("RNMBXFillLayer.updateLayer") {
-            try style.updateLayer(withId: self.id, type: LayerType.self) { (layer: inout FillLayer) in updater(&layer) }
+            try self.updateStyleLayer(style, type: LayerType.self) { (layer: inout FillLayer) in updater(&layer) }
           }},
           isValid: { return self.isAddedToMap() }
         )
