@@ -69,6 +69,29 @@ describe('offlineManager', () => {
     expect(offlinePack).toBeFalsy();
   });
 
+  it('should get a style pack', async () => {
+    const stylePack = {
+      styleURI: 'mapbox://styles/mapbox/streets-v12',
+      requiredResourceCount: 2,
+      completedResourceCount: 1,
+      completedResourceSize: 10,
+    };
+    const spy = jest
+      .spyOn(NativeModules.RNMBXOfflineModule, 'getStylePack')
+      .mockResolvedValueOnce(stylePack);
+    await expect(
+      MapboxGL.offlineManager.getStylePack(stylePack.styleURI),
+    ).resolves.toEqual(stylePack);
+    expect(spy).toHaveBeenCalledWith(stylePack.styleURI);
+    spy.mockRestore();
+  });
+
+  it('should return undefined when there is no style pack', async () => {
+    await expect(
+      MapboxGL.offlineManager.getStylePack('mapbox://styles/mapbox/none'),
+    ).resolves.toBeUndefined();
+  });
+
   it('should migrate offline cache', async () => {
     const spy = jest.spyOn(
       NativeModules.RNMBXOfflineModule,
