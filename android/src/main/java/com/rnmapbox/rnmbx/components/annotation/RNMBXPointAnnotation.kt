@@ -41,6 +41,7 @@ class RNMBXPointAnnotation(private val mContext: Context, private val mManager: 
     private var mAnchor: Array<Float>? = null
     private var mIsSelected = false
     private var mDraggable = false
+    private var mPriority = 0.0
     private var mChildView: View? = null
     private var mChildBitmap: Bitmap? = null
     private var mChildBitmapId: String? = null
@@ -191,6 +192,14 @@ class RNMBXPointAnnotation(private val mContext: Context, private val mManager: 
         }
     }
 
+    fun setPriority(priority: Double) {
+        mPriority = priority
+        annotation?.let { annotation ->
+            annotation.symbolSortKey = priority
+            pointAnnotations?.update(annotation)
+        }
+    }
+
     fun setReactSelected(selected: Boolean) {
         if (selected && !mIsSelected) {
             pointAnnotations?.let {
@@ -241,7 +250,7 @@ class RNMBXPointAnnotation(private val mContext: Context, private val mManager: 
                 .withPoint(it)
                 .withDraggable(mDraggable)
                 .withIconSize(1.0)
-                .withSymbolSortKey(10.0)
+                .withSymbolSortKey(mPriority)
         }
         annotation = null
         options?.let {

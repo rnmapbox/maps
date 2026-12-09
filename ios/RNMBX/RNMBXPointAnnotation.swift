@@ -72,6 +72,16 @@ public class RNMBXPointAnnotation : RNMBXInteractiveElement {
     }
   }
   
+  // When no annotation sets a priority, Mapbox orders them by their position
+  // on screen, so leave the sort key unset instead of defaulting it to 0
+  @objc public var priority: NSNumber? = nil {
+    didSet {
+      update { annotation in
+        annotation.symbolSortKey = priority?.doubleValue
+      }
+    }
+  }
+
   func _updateAnchor(_ annotation: inout PointAnnotation) {
     if !anchor.isEmpty {
       if let image = annotation.image {
