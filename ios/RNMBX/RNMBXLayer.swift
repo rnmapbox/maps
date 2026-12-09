@@ -109,6 +109,9 @@ public class RNMBXLayer : UIView, RNMBXMapComponent, RNMBXSourceConsumer {
 
   var styleLayer: Layer? = nil
 
+  /// Whether the filter in `styleLayer` comes from the `filter` prop, rather than from the map style
+  var hasAppliedFilter = false
+
   /// wearther we inserted the layer or we're referring to an existing layer
   var existingLayer = false
 

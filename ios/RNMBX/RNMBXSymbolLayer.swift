@@ -38,10 +38,15 @@ public class RNMBXSymbolLayer: RNMBXVectorLayer {
         let data = try JSONSerialization.data(withJSONObject: filter, options: .prettyPrinted)
         let decodedExpression = try JSONDecoder().decode(Expression.self, from: data)
         layer.filter = decodedExpression
+        hasAppliedFilter = true
         changed = true
       } catch {
         Logger.log(level: .error, message: "parsing filters failed for layer \(optional: id): \(error.localizedDescription)")
       }
+    } else if hasAppliedFilter {
+      layer.filter = nil
+      hasAppliedFilter = false
+      changed = true
     }
 
     return changed
