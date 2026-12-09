@@ -139,7 +139,7 @@ class OfflineManagerLegacy {
    * @return {Array<OfflinePack>}
    */
   async getPacks(): Promise<OfflinePack[]> {
-    await this._initialize();
+    await this._initialize(true);
     return Object.keys(this._offlinePacks).map(
       (name) => this._offlinePacks[name],
     ) as OfflinePack[];
@@ -180,6 +180,7 @@ class OfflineManagerLegacy {
 
     const nativeOfflinePacks = await MapboxOfflineManager.getPacks();
 
+    this._offlinePacks = {};
     for (const nativeOfflinePack of nativeOfflinePacks) {
       const offlinePack = new OfflinePack(nativeOfflinePack);
       this._offlinePacks[offlinePack.name] = offlinePack;
