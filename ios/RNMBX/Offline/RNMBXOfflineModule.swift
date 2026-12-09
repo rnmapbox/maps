@@ -424,18 +424,14 @@ class RNMBXOfflineModule: RCTEventEmitter {
                 taskGroup.leave()
             }
             switch result {
-            case .success(let _):
-                if let progess = lastProgress {
-                    self.offlinePackProgressDidChange(progress: progess, metadata: metadata, state: .complete)
-                } else {
-                    Logger.log(level: .warn,
-                               message: "RNMBXOfflineModule: startLoading: tile region completed, but got no progress information")
-                }
-                self.tileRegionPacks[id]!.state = .complete
+            case .success:
+                // complete is sent from taskGroup.notify, once the style pack has loaded too
+                break
             case .failure(let error):
                 Logger.log(level: .warn,
                            message: "RNMBXOfflineModule: startLoading: error loading tile region: " + error.localizedDescription)
                 
+                downloadError = true
                 self.tileRegionPacks[id]!.state = .inactive
                 self.offlinePackDidReceiveError(name: id, error: error)
             }
@@ -445,6 +441,14 @@ class RNMBXOfflineModule: RCTEventEmitter {
     taskGroup.notify(queue: .main) {
       self.tileRegionPacks[id]!.cancelables = []
       self.tileRegionPacks[id]!.state = downloadError ? .inactive : .complete
+      if !downloadError {
+        if let progress = lastProgress {
+          self.offlinePackProgressDidChange(progress: progress, metadata: metadata, state: .complete)
+        } else {
+          Logger.log(level: .warn,
+                     message: "RNMBXOfflineModule: startLoading: tile region completed, but got no progress information")
+        }
+      }
       // the style pack load and the tileset descriptor are tied to this
       // manager; it must outlive the in-flight work (#4252)
       withExtendedLifetime(threadedOfflineManager) {}
@@ -605,7 +609,8 @@ class RNMBXOfflineModule: RCTEventEmitter {
     var result : [String:Any?] = [:]
     if let progress = progress {
       result = [
-        "state": (progress.hasCompleted()) ? State.complete.rawValue : state.rawValue,
+        // a download's progress stays active until both its loads finish (see startLoading)
+        "state": (progress.hasCompleted() && state != .active) ? State.complete.rawValue : state.rawValue,
         "name": name,
         "percentage": progress.toPercentage(),
         "completedResourceCount": progress.completedResourceCount,
@@ -661,7 +666,8 @@ extension RNMBXOfflineModule {
   {
     let currentTimestamp: Double = CACurrentMediaTime() * 1000.0
     
-    guard let lastSentState = progressEventThrottle.lastSentState, lastSentState == state else {
+    // the throttle is shared by all packs, so it must never drop a pack's complete
+    guard state != .complete, let lastSentState = progressEventThrottle.lastSentState, lastSentState == state else {
       progressEventThrottle.lastSentState = state
       progressEventThrottle.lastSentTimestamp = currentTimestamp
       return true
