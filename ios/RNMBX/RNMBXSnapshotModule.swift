@@ -1,7 +1,7 @@
 import MapboxMaps
 
 @objc(RNMBXSnapshotModule)
-class RNMBXSnapshotModule : NSObject {
+public class RNMBXSnapshotModule : NSObject {
   @objc
   static func requiresMainQueueSetup() -> Bool {
       return true
