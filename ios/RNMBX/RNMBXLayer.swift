@@ -109,6 +109,9 @@ public class RNMBXLayer : UIView, RNMBXMapComponent, RNMBXSourceConsumer {
 
   var styleLayer: Layer? = nil
 
+  /// Whether the filter in `styleLayer` comes from the `filter` prop, rather than from the map style
+  var hasAppliedFilter = false
+
   /// wearther we inserted the layer or we're referring to an existing layer
   var existingLayer = false
 
@@ -150,7 +153,22 @@ public class RNMBXLayer : UIView, RNMBXMapComponent, RNMBXSourceConsumer {
   }
 
   func findLayer(style: Style, id: String) throws -> Layer {
+    try replaceConstantFilter(style, id: id)
     return try style.layer(withId: id)
+  }
+
+  func updateStyleLayer<T: Layer>(_ style: Style, type: T.Type, update: (inout T) throws -> Void) throws {
+    try replaceConstantFilter(style, id: id)
+    try style.updateLayer(withId: id, type: type, update: update)
+  }
+
+  /// A constant filter reads back as a bool, which MapboxMaps fails to decode (#4468)
+  private func replaceConstantFilter(_ style: Style, id: String) throws {
+    guard let constant = style.layerProperty(for: id, property: "filter").value as? Bool else {
+      return
+    }
+    let matchNone: [Any] = ["has", "__rnmbx_unused"]
+    try style.setLayerProperty(for: id, property: "filter", value: constant ? ["!", matchNone] : matchNone)
   }
 
   func layerType() -> Layer.Type {

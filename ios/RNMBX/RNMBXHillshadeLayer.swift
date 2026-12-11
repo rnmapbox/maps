@@ -31,10 +31,15 @@ public class RNMBXHillshadeLayer: RNMBXLayer {
         let data = try JSONSerialization.data(withJSONObject: filter, options: .prettyPrinted)
         let decodedExpression = try JSONDecoder().decode(Expression.self, from: data)
         layer.filter = decodedExpression
+        hasAppliedFilter = true
         changed = true
       } catch {
         Logger.log(level: .error, message: "parsing filters failed for layer \(optional: id): \(error.localizedDescription)")
       }
+    } else if hasAppliedFilter {
+      layer.filter = nil
+      hasAppliedFilter = false
+      changed = true
     }
 
     return changed
@@ -52,7 +57,7 @@ public class RNMBXHillshadeLayer: RNMBXLayer {
   }
 
   override func apply(style : Style) throws {
-    try style.updateLayer(withId: id, type: LayerType.self) { (layer : inout HillshadeLayer) in
+    try updateStyleLayer(style, type: LayerType.self) { (layer : inout HillshadeLayer) in
       if self.styleLayer != nil {
         self.setOptions(&self.styleLayer!)
       }
@@ -75,7 +80,7 @@ public class RNMBXHillshadeLayer: RNMBXLayer {
           reactStyle: reactStyle,
           oldReactStyle: oldReactStyle,
           applyUpdater:{ (updater) in logged("RNMBXHillshadeLayer.updateLayer") {
-            try style.updateLayer(withId: self.id, type: LayerType.self) { (layer: inout LayerType) in updater(&layer) }
+            try self.updateStyleLayer(style, type: LayerType.self) { (layer: inout LayerType) in updater(&layer) }
           }},
           isValid: { return self.isAddedToMap() }
         )
