@@ -15,6 +15,7 @@ import com.mapbox.maps.extension.style.expressions.generated.Expression
 import com.mapbox.maps.extension.style.layers.*
 import com.mapbox.maps.extension.style.layers.properties.generated.Visibility
 import com.rnmapbox.rnmbx.components.RemovalReason
+import com.rnmapbox.rnmbx.utils.DetachedReadableMap
 import com.rnmapbox.rnmbx.utils.ExpressionParser
 import java.lang.ClassCastException
 import com.rnmapbox.rnmbx.utils.Logger
@@ -31,8 +32,14 @@ abstract class RNMBXLayer<T : Layer?>(protected var mContext: Context) : Abstrac
     protected var mVisible = false
     protected var mMinZoomLevel: Double? = null
     protected var mMaxZoomLevel: Double? = null
-    @JvmField
-    protected var mReactStyle: ReadableMap? = null
+    // The style as compact JSON, not the ReadableNativeMap React passed in: once traversed, every
+    // nested ReadableNativeMap/Array keeps its own native copy of its whole subtree (and the parent
+    // caches it), so a large expression was held in memory about once per nesting level for the
+    // layer's lifetime. Re-adding the layer (style reload) needs the style again, so keep it here.
+    private var mReactStyleJson: String? = null
+    // A fresh, Java-only map of the style for each read (addStyles); it is not kept.
+    protected val mReactStyle: ReadableMap?
+        get() = mReactStyleJson?.let { DetachedReadableMap.fromJson(it) }
     protected var mFilter: Expression? = null
     @JvmField
     protected var mMap: MapboxMap? = null
@@ -113,7 +120,7 @@ abstract class RNMBXLayer<T : Layer?>(protected var mContext: Context) : Abstrac
     }
 
     fun setReactStyle(reactStyle: ReadableMap?) {
-        mReactStyle = reactStyle
+        mReactStyleJson = reactStyle?.let { DetachedReadableMap.toJson(it) }
         if (mLayer != null) {
             addStyles()
         }
