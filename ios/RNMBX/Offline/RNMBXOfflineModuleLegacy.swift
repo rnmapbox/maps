@@ -2,7 +2,7 @@ import Foundation
 import MapboxMaps
 
 @objc(RNMBXOfflineModuleLegacy)
-class RNMBXOfflineModuleLegacy: RCTEventEmitter {
+public class RNMBXOfflineModuleLegacy: RCTEventEmitter {
   final let CompleteRegionDownloadState = 2
   
   lazy var offlineRegionManager: OfflineRegionManager = {
@@ -10,13 +10,13 @@ class RNMBXOfflineModuleLegacy: RCTEventEmitter {
   }()
 
   @objc
-  override
+  public override
   func supportedEvents() -> [String] {
     return []
   }
 
   @objc
-  override
+  public override
   static func requiresMainQueueSetup() -> Bool {
     return true
   }

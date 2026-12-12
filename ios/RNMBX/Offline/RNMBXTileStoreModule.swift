@@ -4,7 +4,7 @@ import MapboxMaps
 typealias Tag = Int
 
 @objc(RNMBXTileStoreModule)
-class RNMBXTileStoreModule: NSObject {
+public class RNMBXTileStoreModule: NSObject {
   
   static var tileStores : [Tag: TileStore] = [:]
   static var tileStorePathTags: [String?:Tag] = [:]
