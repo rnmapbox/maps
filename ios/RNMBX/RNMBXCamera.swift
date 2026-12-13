@@ -80,6 +80,7 @@ struct CameraUpdateItem {
   var camera: CameraOptions
   var mode: CameraMode
   var duration: TimeInterval?
+  var flightCurve: TimingCurve?
   
   func execute(map: RNMBXMapView, cameraAnimator: inout BasicCameraAnimator?) {
     logged("CameraUpdateItem.execute") {
@@ -96,7 +97,11 @@ struct CameraUpdateItem {
 
       switch mode {
       case .flight:
-        map.mapView.camera.fly(to: camera, duration: duration)
+        if let flightCurve = flightCurve {
+          map.mapView.camera.fly(to: camera, duration: duration, curve: flightCurve)
+        } else {
+          map.mapView.camera.fly(to: camera, duration: duration)
+        }
       case .ease:
         map.mapView.camera.ease(to: camera, duration: duration ?? 0, curve: .easeInOut, completion: nil)
       case .linear:
@@ -581,6 +586,15 @@ open class RNMBXCamera : RNMBXMapAndMapViewComponentBase {
       duration = toSeconds(d)
     }
     
+    var flightCurve: TimingCurve?
+    switch stop["easing"] as? String {
+    case "linear": flightCurve = .linear
+    case "easeIn": flightCurve = .easeIn
+    case "easeOut": flightCurve = .easeOut
+    case "easeInOut": flightCurve = .easeInOut
+    default: flightCurve = nil
+    }
+
     var mode: CameraMode = .flight
     if let m = stop["mode"] as? NSNumber, let m = CameraMode(rawValue: m.intValue) {
       mode = m
@@ -589,7 +603,8 @@ open class RNMBXCamera : RNMBXMapAndMapViewComponentBase {
     return CameraUpdateItem(
       camera: camera,
       mode: mode,
-      duration: duration
+      duration: duration,
+      flightCurve: flightCurve
     )
   }
   

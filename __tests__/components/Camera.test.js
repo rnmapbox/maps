@@ -57,4 +57,15 @@ describe('Camera', () => {
     const { props } = result.queryByTestId('Camera');
     expect(props.stop.mode).toEqual('Move');
   });
+  test('animation easing', () => {
+    const result = render(
+      <Camera
+        centerCoordinate={coordinate1}
+        animationMode={'flyTo'}
+        animationEasing={'easeOut'}
+      />,
+    );
+    const { props } = result.queryByTestId('Camera');
+    expect(props.stop.easing).toEqual('easeOut');
+  });
 });

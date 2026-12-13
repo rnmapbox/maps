@@ -1137,7 +1137,7 @@
           "tags": [
             "Camera"
           ],
-          "docs": "\nChange camera via change of camera properties\n",
+          "docs": "\nChange camera via change of camera properties.\nPick an easing to change the timing curve of the flight.\n",
           "excludeFromPercy": true,
           "webSupported": true
         },
