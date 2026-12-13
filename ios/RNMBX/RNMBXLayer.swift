@@ -306,7 +306,9 @@ public class RNMBXLayer : UIView, RNMBXMapComponent, RNMBXSourceConsumer {
   private func optionsChanged() {
     if let style = self.style, self.styleLayer != nil {
       self.setOptions(&self.styleLayer!)
-      self.loggedApply(style: style)
+      if styleLayerExists(style, id: id) {
+        self.loggedApply(style: style)
+      }
     }
   }
 
