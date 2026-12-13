@@ -16,6 +16,7 @@ import com.mapbox.android.gestures.*
 import com.mapbox.bindgen.Value
 import com.mapbox.geojson.Feature
 import com.mapbox.geojson.FeatureCollection
+import com.mapbox.maps.interactions.TypedFeaturesetDescriptor
 import com.mapbox.geojson.Point
 import com.mapbox.common.MapboxCommonSettings
 import com.mapbox.common.SettingsServiceFactory
@@ -1318,6 +1319,15 @@ open class RNMBXMapView(private val mContext: Context, var mManager: RNMBXMapVie
                 }
             } else {
                 response.error(features.error ?: "n/a")
+            }
+        }
+    }
+
+    @OptIn(MapboxExperimental::class)
+    fun queryRenderedFeaturesetFeatures(featuresetId: String, importId: String?, response: CommandResponse) {
+        mMap.queryRenderedFeatures(TypedFeaturesetDescriptor.Featureset(featuresetId, importId)) { features ->
+            response.success {
+                it.putString("data", FeatureCollection.fromFeatures(features.map { feature -> feature.originalFeature }).toJson())
             }
         }
     }

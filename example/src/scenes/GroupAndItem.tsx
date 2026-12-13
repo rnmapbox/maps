@@ -51,6 +51,7 @@ import * as V10 from '../examples/V10';
 import StyleImportConfig from '../examples/V11/StyleImportConfig';
 import RasterParticle from '../examples/V11/RasterParticle';
 import SnowAndRain from '../examples/V11/SnowAndRain';
+import QueryFeaturesetFeatures from '../examples/V11/QueryFeaturesetFeatures';
 
 const MostRecentExampleKey = '@recent_example';
 
@@ -236,6 +237,7 @@ const Examples: ExampleNode[] = [
     example(StyleImportConfig, 'StyleImportConfig'),
     example(RasterParticle, 'RasterParticle'),
     example(SnowAndRain, 'SnowAndRain'),
+    example(QueryFeaturesetFeatures, 'QueryFeaturesetFeatures'),
   ]),
   exampleGroup('Map', Map),
   exampleGroup('Camera', Camera),

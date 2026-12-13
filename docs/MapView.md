@@ -751,6 +751,23 @@ this._map.querySourceFeatures('your-source-id', [], ['your-source-layer'])
 ```
 
 
+### queryRenderedFeaturesetFeatures(featuresetId[, importId])
+
+Returns the rendered features of a style featureset in the visible map.<br/>Layers inside a style import, such as the labels of Mapbox Standard, can be queried only this way.
+
+#### arguments
+| Name | Type | Required | Description  |
+| ---- | :--: | :------: | :----------: |
+| `featuresetId` | `string` | `Yes` | The featureset to query, such as `place-labels` in Mapbox Standard. |
+| `importId` | `string` | `No` | The style import that defines the featureset, such as `basemap`. Omit it for a featureset of the root style. |
+
+
+
+```javascript
+this._map.queryRenderedFeaturesetFeatures('place-labels', 'basemap')
+```
+
+
 ### setCamera()
 
 Map camera will perform updates based on provided config. Deprecated use Camera#setCamera.

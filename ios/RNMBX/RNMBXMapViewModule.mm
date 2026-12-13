@@ -155,6 +155,12 @@ RCT_EXPORT_METHOD(querySourceFeatures:(nonnull NSNumber*)viewRef sourceId:(NSStr
     } reject:reject methodName:@"querySourceFeatures"];
 }
 
+RCT_EXPORT_METHOD(queryRenderedFeaturesetFeatures:(nonnull NSNumber*)viewRef featuresetId:(NSString*)featuresetId importId:(NSString*)importId resolve:(RCTPromiseResolveBlock)resolve reject:(RCTPromiseRejectBlock)reject) {
+    [self withMapView:viewRef block:^(RNMBXMapView *view) {
+        [view queryRenderedFeaturesetFeaturesWithFeaturesetId:featuresetId importId:importId resolver:resolve rejecter:reject];
+    } reject:reject methodName:@"queryRenderedFeaturesetFeatures"];
+}
+
 - (std::shared_ptr<facebook::react::TurboModule>)getTurboModule:
     (const facebook::react::ObjCTurboModule::InitParams &)params
 {

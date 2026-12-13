@@ -2201,6 +2201,32 @@ extension RNMBXMapView {
     }
   }
 
+  @objc public func queryRenderedFeaturesetFeaturesWithFeaturesetId(
+    _ featuresetId: String,
+    importId: String?,
+    resolver: @escaping RCTPromiseResolveBlock,
+    rejecter: @escaping RCTPromiseRejectBlock
+  ) {
+    let featureset = FeaturesetDescriptor<FeaturesetFeature>.featureset(featuresetId, importId: importId)
+    self.mapboxMap.queryRenderedFeatures(featureset: featureset) { result in
+      switch result {
+      case .success(let features):
+        resolver([
+          "data": [
+            "type": "FeatureCollection",
+            "features": features.compactMap { feature in
+              logged("queryRenderedFeaturesetFeatures.feature.map") {
+                try feature.originalFeature.toJSON()
+              }
+            },
+          ]
+        ])
+      case .failure(let error):
+        rejecter("queryRenderedFeaturesetFeatures", "failed to query featureset features", error)
+      }
+    }
+  }
+
   @objc public func querySourceFeaturesWithSourceId(
     _ sourceId: String,
     withFilter filter: [Any]?,

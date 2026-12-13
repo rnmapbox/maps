@@ -55,6 +55,11 @@ export interface Spec extends TurboModule {
     withFilter: ReadonlyArray<Object>,
     withSourceLayerIDs: ReadonlyArray<string>,
   ) => Promise<Object>;
+  queryRenderedFeaturesetFeatures: (
+    viewRef: Int32 | null,
+    featuresetId: string,
+    importId: string | null,
+  ) => Promise<Object>;
   setFeatureState: (
     viewRef: Int32 | null,
     featureId: string,

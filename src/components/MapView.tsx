@@ -934,6 +934,33 @@ class MapView extends NativeBridgeComponent(
   }
 
   /**
+   * Returns the rendered features of a style featureset in the visible map.
+   * Layers inside a style import, such as the labels of Mapbox Standard, can be queried only this way.
+   *
+   * @example
+   * this._map.queryRenderedFeaturesetFeatures('place-labels', 'basemap')
+   *
+   * @param  {string} featuresetId - The featureset to query, such as `place-labels` in Mapbox Standard.
+   * @param  {string} importId - The style import that defines the featureset, such as `basemap`. Omit it for a featureset of the root style.
+   * @return {FeatureCollection} The features, each with the featureset's properties.
+   */
+  async queryRenderedFeaturesetFeatures(
+    featuresetId: string,
+    importId?: string,
+  ): Promise<GeoJSON.FeatureCollection> {
+    const res = await this._runNative<{ data: GeoJSON.FeatureCollection }>(
+      'queryRenderedFeaturesetFeatures',
+      [featuresetId, importId ?? null],
+    );
+
+    if (isAndroid()) {
+      return JSON.parse(res.data as unknown as string);
+    }
+
+    return res.data;
+  }
+
+  /**
    * Map camera will perform updates based on provided config. Deprecated use Camera#setCamera.
    * @deprecated use Camera#setCamera
    */

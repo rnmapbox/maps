@@ -237,6 +237,17 @@ class NativeMapViewModule(context: ReactApplicationContext, val viewTagResolver:
         }
     }
 
+    override fun queryRenderedFeaturesetFeatures(
+        viewRef: ViewRefTag?,
+        featuresetId: String,
+        importId: String?,
+        promise: Promise
+    ) {
+        withMapViewOnUIThread(viewRef, promise) {
+            it.queryRenderedFeaturesetFeatures(featuresetId, importId, createCommandResponse(promise))
+        }
+    }
+
     companion object {
         const val NAME = "RNMBXMapViewModule"
     }

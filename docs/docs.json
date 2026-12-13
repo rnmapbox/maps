@@ -4968,6 +4968,47 @@
         ]
       },
       {
+        "name": "queryRenderedFeaturesetFeatures",
+        "docblock": "Returns the rendered features of a style featureset in the visible map.\nLayers inside a style import, such as the labels of Mapbox Standard, can be queried only this way.\n\n@example\nthis._map.queryRenderedFeaturesetFeatures('place-labels', 'basemap')\n\n@param  {string} featuresetId - The featureset to query, such as `place-labels` in Mapbox Standard.\n@param  {string} importId - The style import that defines the featureset, such as `basemap`. Omit it for a featureset of the root style.\n@return {FeatureCollection} The features, each with the featureset's properties.",
+        "modifiers": [
+          "async"
+        ],
+        "params": [
+          {
+            "name": "featuresetId",
+            "description": "The featureset to query, such as `place-labels` in Mapbox Standard.",
+            "type": {
+              "name": "string"
+            },
+            "optional": false
+          },
+          {
+            "name": "importId",
+            "description": "The style import that defines the featureset, such as `basemap`. Omit it for a featureset of the root style.",
+            "type": {
+              "name": "string"
+            },
+            "optional": true
+          }
+        ],
+        "returns": {
+          "description": "The features, each with the featureset's properties.",
+          "type": {
+            "name": "Promise",
+            "elements": [
+              {
+                "name": "GeoJSON.FeatureCollection"
+              }
+            ],
+            "raw": "Promise<GeoJSON.FeatureCollection>"
+          }
+        },
+        "description": "Returns the rendered features of a style featureset in the visible map.\nLayers inside a style import, such as the labels of Mapbox Standard, can be queried only this way.",
+        "examples": [
+          "\nthis._map.queryRenderedFeaturesetFeatures('place-labels', 'basemap')\n\n"
+        ]
+      },
+      {
         "name": "setCamera",
         "docblock": "Map camera will perform updates based on provided config. Deprecated use Camera#setCamera.\n@deprecated use Camera#setCamera",
         "modifiers": [],
