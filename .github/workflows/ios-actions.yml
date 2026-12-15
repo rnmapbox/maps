@@ -38,6 +38,9 @@ on:
       PERCY_TOKEN:
         required: false
 
+permissions:
+  contents: read
+
 jobs:
   report_skipped_build:
     name: iOS Example Build ${{ inputs.NEW_ARCH && 'Fabric' || 'Paper' }} ${{ inputs.MAP_IMPL }}
@@ -66,6 +69,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       # A new simulator renders posters and widgets for over 10 minutes after its first boot, starving
       # the app under test, so boot the one Detox uses now and let that overlap with the build

@@ -10,6 +10,9 @@ concurrency:
   group: update-docs
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
 jobs:
   update_docs:
     name: Update docs on maps-docs repo
@@ -27,6 +30,7 @@ jobs:
       - name: Checkout maps repo
         uses: actions/checkout@v4
         with:
+          persist-credentials: false
           path: maps
       - name: Checkout maps-docs repo
         uses: actions/checkout@v4

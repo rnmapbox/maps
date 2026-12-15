@@ -10,6 +10,9 @@ on:
           - doc-screenshots
           - test
 
+permissions:
+  contents: read
+
 jobs:
   nvmrc:
     runs-on: ubuntu-latest
@@ -17,6 +20,8 @@ jobs:
       NVMRC: ${{ steps.nvm.outputs.NVMRC }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - id: nvm
         run: echo "NVMRC=$(cat .nvmrc)" >> "$GITHUB_OUTPUT"
 
