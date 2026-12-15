@@ -19,7 +19,7 @@ jobs:
     outputs:
       NVMRC: ${{ steps.nvm.outputs.NVMRC }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4.4.0
         with:
           persist-credentials: false
       - id: nvm

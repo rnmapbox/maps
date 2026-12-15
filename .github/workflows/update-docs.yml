@@ -28,20 +28,20 @@ jobs:
         run: convert -version
         working-directory: /
       - name: Checkout maps repo
-        uses: actions/checkout@v4
+        uses: actions/checkout@v4.4.0
         with:
           persist-credentials: false
           path: maps
       - name: Checkout maps-docs repo
-        uses: actions/checkout@v4
+        uses: actions/checkout@v4.4.0
         with:
           repository: rnmapbox/maps-docs
           ssh-key: ${{ secrets.MAPS_DOCS_DEPLOY_KEY }}
           path: maps-docs
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v4.4.0
         with:
           node-version: 20.19.4
-      - uses: oven-sh/setup-bun@v1
+      - uses: oven-sh/setup-bun@v1.2.2
         with:
           bun-version: latest
       - name: Create dummy accesstoken file
