@@ -142,7 +142,7 @@ class RNMBXOfflineModule: RCTEventEmitter {
   
   @objc
   override
-  public func constantsToExport() -> [AnyHashable: Any]! {
+  public func constantsToExport() -> [AnyHashable: Any] {
     return [:]
   }
 
