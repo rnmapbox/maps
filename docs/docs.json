@@ -6653,6 +6653,20 @@
         "description": "Enable or disable dragging. Defaults to false."
       },
       {
+        "name": "iconOpacity",
+        "required": false,
+        "type": "number",
+        "default": "none",
+        "description": "Opacity of the annotation, from 0 to 1. Defaults to 1."
+      },
+      {
+        "name": "iconSize",
+        "required": false,
+        "type": "number",
+        "default": "none",
+        "description": "Scale of the annotation, where 1 is full size. Defaults to 1. It scales\naround `anchor`, so the anchor stays on `coordinate`."
+      },
+      {
         "name": "coordinate",
         "required": true,
         "type": "Position",

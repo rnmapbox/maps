@@ -63,6 +63,17 @@ type Props = BaseProps & {
   draggable?: boolean;
 
   /**
+   * Opacity of the annotation, from 0 to 1. Defaults to 1.
+   */
+  iconOpacity?: number;
+
+  /**
+   * Scale of the annotation, where 1 is full size. Defaults to 1. It scales
+   * around `anchor`, so the anchor stays on `coordinate`.
+   */
+  iconSize?: number;
+
+  /**
    * The center point (specified as a map coordinate) of the annotation.
    */
   coordinate: Position;
