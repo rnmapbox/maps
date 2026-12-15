@@ -1,7 +1,9 @@
 package com.rnmapbox.rnmbx.components.camera
 
 import android.animation.Animator
+import android.animation.TimeInterpolator
 import android.content.Context
+import android.view.animation.PathInterpolator
 import com.rnmapbox.rnmbx.utils.GeoJSONUtils.toPointGeometry
 import com.rnmapbox.rnmbx.utils.GeoJSONUtils.toLatLng
 import com.rnmapbox.rnmbx.utils.GeoJSONUtils.toLatLngBounds
@@ -28,6 +30,7 @@ class CameraStop {
     private var mPaddingTop: Int? = null
 
     private var mMode = CameraMode.EASE
+    private var mFlightEasing: TimeInterpolator? = null
     private var mDuration = 2000
     private var mCallback: Animator.AnimatorListener? = null
 
@@ -80,6 +83,10 @@ class CameraStop {
 
     fun setMode(@CameraMode.Mode mode: Int) {
         mMode = mode
+    }
+
+    fun setFlightEasing(easing: TimeInterpolator?) {
+        mFlightEasing = easing
     }
 
     private fun convert(value: IntArray): EdgeInsets {
@@ -143,7 +150,7 @@ class CameraStop {
             builder.padding(boundsCamera.padding)
         }
 
-        return CameraUpdateItem(map, builder.build(), mDuration, mCallback, mMode)
+        return CameraUpdateItem(map, builder.build(), mDuration, mCallback, mMode, mFlightEasing)
     }
 
     companion object {
@@ -202,9 +209,22 @@ class CameraStop {
                 }
             }
 
+            if (readableMap.hasKey("easing")) {
+                stop.setFlightEasing(flightEasing(readableMap.getString("easing")))
+            }
+
             stop.setCallback(callback)
 
             return stop
+        }
+
+        // Same control points as the Mapbox iOS TimingCurve presets, so both platforms fly alike.
+        private fun flightEasing(name: String?): TimeInterpolator? = when (name) {
+            "linear" -> PathInterpolator(0f, 0f, 1f, 1f)
+            "easeIn" -> PathInterpolator(0.58f, 0f, 1f, 1f)
+            "easeOut" -> PathInterpolator(0f, 0f, 0.42f, 1f)
+            "easeInOut" -> PathInterpolator(0.42f, 0f, 0.58f, 1f)
+            else -> null
         }
 
         private fun clippedPadding(padding: IntArray, mapView: RNMBXMapView): IntArray {
