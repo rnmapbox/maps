@@ -875,6 +875,19 @@
       },
       {
         "metadata": {
+          "title": "Point Annotation Priority",
+          "tags": [
+            "PointAnnotation",
+            "PointAnnotation#priority"
+          ],
+          "docs": "\nThree overlapping point annotations. The button changes which one has the higher `priority`, so it's drawn on top.\n"
+        },
+        "fullPath": "example/src/examples/Annotations/PointAnnotationPriority.tsx",
+        "relPath": "Annotations/PointAnnotationPriority.tsx",
+        "name": "PointAnnotationPriority"
+      },
+      {
+        "metadata": {
           "title": "Show Point Annotations",
           "tags": [
             "PointAnnotation",

@@ -94,6 +94,11 @@ class RNMBXPointAnnotationManager(reactApplicationContext: ReactApplicationConte
         annotation.setDraggable(draggable.asBoolean())
     }
 
+    @ReactProp(name = "priority")
+    override fun setPriority(annotation: RNMBXPointAnnotation, priority: Dynamic) {
+        annotation.setPriority(if (priority.isNull) 0.0 else priority.asDouble())
+    }
+
     companion object {
         const val REACT_CLASS = "RNMBXPointAnnotation"
     }
