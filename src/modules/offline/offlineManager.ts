@@ -69,6 +69,8 @@ type ErrorListener = (pack: OfflinePack, err: OfflinePackError) => void;
 class OfflineManager {
   private _hasInitialized: boolean;
   private _offlinePacks: Record<string, OfflinePack>;
+  /** Created packs that native doesn't list yet, because their download hasn't started. */
+  private _unlistedPackNames = new Set<string>();
   private _progressListeners: Record<string, ProgressListener>;
   private _errorListeners: Record<string, ErrorListener>;
   public subscriptionProgress: EventSubscription | null;
@@ -128,6 +130,7 @@ class OfflineManager {
     const nativeOfflinePack =
       await MapboxOfflineManager.createPack(packOptions);
     this._offlinePacks[packOptions.name] = new OfflinePack(nativeOfflinePack);
+    this._unlistedPackNames.add(packOptions.name);
   }
 
   /**
@@ -174,6 +177,7 @@ class OfflineManager {
     if (offlinePack) {
       await MapboxOfflineManager.deletePack(name);
       delete this._offlinePacks[name];
+      this._unlistedPackNames.delete(name);
     }
   }
 
@@ -247,6 +251,7 @@ class OfflineManager {
   async resetDatabase(): Promise<void> {
     await MapboxOfflineManager.resetDatabase();
     this._offlinePacks = {};
+    this._unlistedPackNames.clear();
     await this._initialize(true);
   }
 
@@ -410,10 +415,16 @@ class OfflineManager {
 
     const nativeOfflinePacks = await MapboxOfflineManager.getPacks();
 
+    const offlinePacks: Record<string, OfflinePack> = {};
     for (const nativeOfflinePack of nativeOfflinePacks) {
       const offlinePack = new OfflinePack(nativeOfflinePack);
-      this._offlinePacks[offlinePack.name] = offlinePack;
+      offlinePacks[offlinePack.name] = offlinePack;
+      this._unlistedPackNames.delete(offlinePack.name);
     }
+    this._unlistedPackNames.forEach((name) => {
+      offlinePacks[name] = this._offlinePacks[name]!;
+    });
+    this._offlinePacks = offlinePacks;
 
     this._hasInitialized = true;
     return true;
@@ -431,6 +442,7 @@ class OfflineManager {
 
     // cleanup listeners now that they are no longer needed
     if (state === RNMBXModule.OfflinePackDownloadState.Complete) {
+      this._unlistedPackNames.delete(name);
       this.unsubscribe(name);
     }
   }
