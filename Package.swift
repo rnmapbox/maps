@@ -17,7 +17,8 @@
 // RNMBXObjC uses the Swift classes through that header. A target cannot see the
 // header Xcode generates for another target of the package, so
 // spm-headers/rnmapbox_maps-Swift.h is a checked-in copy. Regenerate it when the
-// @objc API of the Swift sources changes.
+// @objc API of the Swift sources changes, with
+// scripts/ci/check-swiftpm-header.sh --update.
 
 import Foundation
 import PackageDescription
@@ -145,6 +146,8 @@ let package = Package(
             sources: swiftSources + ["spm-support"],
             swiftSettings: [
                 // The Podfile hook $RNMapboxMaps.post_install sets this for Mapbox Maps 11.
+                // RCT_NEW_ARCH_ENABLED is not defined anywhere in this manifest: no source under
+                // ios/ or cpp/ checks it, the library is New Architecture only.
                 .define("RNMBX_11"),
             ]
         ),
