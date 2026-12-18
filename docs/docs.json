@@ -5451,6 +5451,13 @@
         "description": "Adds attribution offset, e.g. `{top: 8, left: 8}` will put attribution button in top-left corner of the map. By default on Android, the attribution with information icon (i) will be on the bottom left, while on iOS the mapbox logo will be on bottom left with information icon (i) on bottom right. Read more about mapbox attribution [here](https://docs.mapbox.com/help/getting-started/attribution/)"
       },
       {
+        "name": "attributionTintColor",
+        "required": false,
+        "type": "ColorValue",
+        "default": "none",
+        "description": "The color of the attribution button (the ⓘ icon), e.g. `'white'`.\nSets `ornaments.options.attributionButton.tintColor` on iOS and `attribution.iconColor` on Android.\nWhen not set, or removed, the SDK default color is used.\nAttribution must stay legible, see [Mapbox attribution](https://docs.mapbox.com/help/getting-started/attribution/)."
+      },
+      {
         "name": "tintColor",
         "required": false,
         "type": "string \\| number[]",
