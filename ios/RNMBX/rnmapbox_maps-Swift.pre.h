@@ -2,6 +2,7 @@
 #import <CoreLocation/CoreLocation.h>
 
 #import <React/RCTComponent.h>
+#import <React/RCTEventEmitter.h>
 
 @interface MapView : UIView
 @end

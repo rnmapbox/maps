@@ -25,6 +25,9 @@
     "ios",
     "cpp",
     "*.podspec",
+    "Package.swift",
+    "spm-headers",
+    "spm-support",
     "react-native.config.js",
     "!ios/build",
     "!android/build",
@@ -184,6 +187,9 @@
         }
       ]
     ]
+  },
+  "swiftpmConfig": {
+    "name": "rnmapbox_maps"
   },
   "codegenConfig": {
     "name": "rnmapbox_maps_specs",
