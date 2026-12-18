@@ -16,6 +16,9 @@ on:
       ENV_MAPBOX_ACCESS_TOKEN:
         required: false
 
+permissions:
+  contents: read
+
 jobs:
   build_example:
     name: Example Build for Web
@@ -23,7 +26,9 @@ jobs:
     environment: ${{ inputs.env_name }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v4.4.0
+        with:
+          persist-credentials: false
 
       - name: Setup node ${{ inputs.NVMRC }}
         uses: actions/setup-node@v3.5.1
