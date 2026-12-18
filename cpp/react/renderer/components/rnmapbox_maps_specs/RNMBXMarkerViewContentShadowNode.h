@@ -1,6 +1,10 @@
 #pragma once
 
+#if __has_include(<React/Utils.h>)
+#include <React/Utils.h>
+#else
 #include <cxxreact/ReactNativeVersion.h>
+#endif
 #include <react/renderer/components/rnmapbox_maps_specs/Props.h>
 #include <react/renderer/components/view/ConcreteViewShadowNode.h>
 
