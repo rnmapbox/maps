@@ -77,6 +77,13 @@ const OfflineExample = () => {
         }}
       />
       <Button
+        title="Get style pack"
+        onPress={async () => {
+          const stylePack = await offlineManager.getStylePack(STYLE_URL);
+          console.log('=> style pack', stylePack);
+        }}
+      />
+      <Button
         title="Resume pack"
         onPress={async () => {
           const pack = await offlineManager.getPack(packName);
@@ -139,6 +146,7 @@ const metadata: ExampleWithMetadata['metadata'] = {
     'offlineManager#createPack',
     'offlineManager#getPack',
     'offlineManager#getPacks',
+    'offlineManager#getStylePack',
   ],
   docs: `
 Demonstrates basic use of offlineManager api.

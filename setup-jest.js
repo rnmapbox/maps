@@ -113,6 +113,7 @@ NativeModules.RNMBXOfflineModule = nativeModule({
   getPacks: () => Promise.resolve([]),
   deletePack: () => Promise.resolve(),
   getPackStatus: () => Promise.resolve({}),
+  getStylePack: () => Promise.resolve(null),
   migrateOfflineCache: () => Promise.resolve({}),
   pausePackDownload: () => Promise.resolve(),
   resumePackDownload: () => Promise.resolve(),

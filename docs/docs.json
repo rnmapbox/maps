@@ -11473,6 +11473,29 @@
         }
       },
       {
+        "name": "getStylePack",
+        "description": "Returns the style package stored for a style, or undefined if there is none.\nA style package holds the style, sprite and glyphs a style needs offline. createPack loads one\nnext to the pack's tiles, and every pack that uses the same style shares it.\nIts requiredResourceCount and completedResourceCount tell whether it is complete.",
+        "params": [
+          {
+            "name": "styleURL",
+            "description": "The URL of the style package's style.",
+            "type": {
+              "name": "String"
+            },
+            "optional": false
+          }
+        ],
+        "examples": [
+          "const stylePack = await Mapbox.offlineManager.getStylePack('mapbox://styles/mapbox/streets-v12');"
+        ],
+        "returns": {
+          "description": "",
+          "type": {
+            "name": ""
+          }
+        }
+      },
+      {
         "name": "mergeOfflineRegions",
         "description": "Sideloads offline db",
         "params": [
