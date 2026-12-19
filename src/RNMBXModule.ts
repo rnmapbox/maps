@@ -42,6 +42,7 @@ interface RNMBXModule {
   setTelemetryEnabled(telemetryEnabled: boolean): void;
   setConnected(connected: boolean): void;
   setLanguage(language: string | string[] | null): Promise<void>;
+  setWorldview(worldview: string | null): Promise<void>;
 }
 
 const RNMBXModule: RNMBXModule = NativeModules.RNMBXModule;
@@ -107,6 +108,7 @@ export const {
   setTelemetryEnabled,
   setConnected,
   setLanguage,
+  setWorldview,
 } = RNMBXModule;
 
 /**

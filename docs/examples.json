@@ -489,6 +489,19 @@
       },
       {
         "metadata": {
+          "title": "Set Worldview",
+          "tags": [
+            "Mapbox#setWorldview"
+          ],
+          "docs": "\nSets the worldview of all maps in the app with `Mapbox.setWorldview`, which changes how disputed boundaries and their labels are drawn.\n",
+          "webSupported": true
+        },
+        "fullPath": "example/src/examples/Map/SetWorldview.tsx",
+        "relPath": "Map/SetWorldview.tsx",
+        "name": "SetWorldview"
+      },
+      {
+        "metadata": {
           "title": "Show and hide layer",
           "tags": [
             "FillLayer#existing",

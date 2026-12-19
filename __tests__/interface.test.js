@@ -102,6 +102,7 @@ describe('Public Interface', () => {
       'setTelemetryEnabled',
       'setConnected',
       'setLanguage',
+      'setWorldview',
       'normalizeLanguageTag',
       'requestAndroidLocationPermissions',
       'getAnnotationsLayerID',

@@ -179,6 +179,25 @@ class RNMBXModule(private val mReactContext: ReactApplicationContext) : ReactCon
         }
     }
 
+    /** Sets [MapboxCommonSettings.WORLDVIEW] in the persistent settings storage, see https://docs.mapbox.com/help/dive-deeper/maps-internationalization/ */
+    @ReactMethod
+    fun setWorldview(worldview: Dynamic, promise: Promise) {
+        val settings = SettingsServiceFactory.getInstance(SettingsServiceStorageType.PERSISTENT)
+        val result = when (worldview.type) {
+            ReadableType.Null -> settings.erase(MapboxCommonSettings.WORLDVIEW)
+            ReadableType.String -> settings.set(MapboxCommonSettings.WORLDVIEW, Value(worldview.asString()!!))
+            else -> {
+                promise.reject("error", "setWorldview: worldview must be a string or null, got ${worldview.type}")
+                return
+            }
+        }
+        if (result.isValue) {
+            promise.resolve(null)
+        } else {
+            promise.reject("error", "setWorldview: ${result.error}")
+        }
+    }
+
     @ReactMethod
     fun setAccessToken(accessToken: String?, promise: Promise) {
         mReactContext.runOnUiQueueThread(Runnable {

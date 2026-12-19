@@ -19,6 +19,7 @@ export { default as DynamicUrl } from './DynamicUrl';
 export { default as LocalizeLabels } from './LocalizeLabels';
 export { default as SymbolScaleBehavior } from './SymbolScaleBehavior';
 export { default as SetLanguage } from './SetLanguage';
+export { default as SetWorldview } from './SetWorldview';
 export { default as ScreenCoordinates} from './ScreenCoordinates';
 export { default as GestureFocalPoint } from './GestureFocalPoint';
 export { default as DebugOptions } from './DebugOptions';
