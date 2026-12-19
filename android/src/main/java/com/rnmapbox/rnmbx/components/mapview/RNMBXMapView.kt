@@ -686,7 +686,8 @@ open class RNMBXMapView(private val mContext: Context, var mManager: RNMBXMapVie
         MIN_PITCH(RNMBXMapView::applyMinPitch),
         SYMBOL_SCALE_BEHAVIOR(RNMBXMapView::applySymbolScaleBehavior),
         STYLE_GLYPH_URL(RNMBXMapView::applyStyleGlyphURL),
-        DEBUG_OPTIONS(RNMBXMapView::applyDebugOptions),;
+        DEBUG_OPTIONS(RNMBXMapView::applyDebugOptions),
+        PREFERRED_FRAMES_PER_SECOND(RNMBXMapView::applyPreferredFramesPerSecond),;
 
         override fun apply(mapView: RNMBXMapView) {
            _apply(mapView)
@@ -807,10 +808,16 @@ open class RNMBXMapView(private val mContext: Context, var mManager: RNMBXMapVie
         workaroundToRelayoutChildOfMapView()
     }
 
+    private var mPreferredFramesPerSecond: Int? = null
+
     fun setReactPreferredFramesPerSecond(preferredFramesPerSecond: Int) {
-        if (ownsMap && this::mMapView.isInitialized) {
-            mMapView.setMaximumFps(preferredFramesPerSecond)
-        }
+        mPreferredFramesPerSecond = preferredFramesPerSecond
+        changes.add(Property.PREFERRED_FRAMES_PER_SECOND)
+    }
+
+    private fun applyPreferredFramesPerSecond() {
+        val preferredFramesPerSecond = mPreferredFramesPerSecond ?: return
+        mapView?.setMaximumFps(preferredFramesPerSecond)
     }
 
     private var mSymbolScaleBehavior: SymbolScaleBehavior? = null
