@@ -958,7 +958,29 @@ open class RNMBXMapView(private val mContext: Context, var mManager: RNMBXMapVie
         }
     }
 
-    override fun onMapClick(point: Point): Boolean {
+    // The SDK reports clicks only after the double-tap timeout (~300ms), even with double-tap zoom off.
+    // With it off, report taps on finger-up instead, like iOS, and drop the SDK's late click.
+    // While point annotations are on the map, keep the SDK path: they mark their own clicks through it.
+    private val instantTaps: Boolean
+        get() = !mapPlugins.gestures.doubleTapToZoomInEnabled && pointAnnotationCoordinators.all { it.annotations.isEmpty() }
+
+    private val instantTapDetector by lazy {
+        android.view.GestureDetector(mContext, object : android.view.GestureDetector.SimpleOnGestureListener() {
+            override fun onSingleTapUp(e: android.view.MotionEvent): Boolean {
+                if (!instantTaps || !::mMap.isInitialized) return false
+                return handleMapClick(mMap.coordinateForPixel(ScreenCoordinate(e.x.toDouble(), e.y.toDouble())))
+            }
+        })
+    }
+
+    override fun dispatchTouchEvent(ev: android.view.MotionEvent): Boolean {
+        instantTapDetector.onTouchEvent(ev)
+        return super.dispatchTouchEvent(ev)
+    }
+
+    override fun onMapClick(point: Point): Boolean = if (instantTaps) true else handleMapClick(point)
+
+    private fun handleMapClick(point: Point): Boolean {
         val _this = this
         if (pointAnnotationCoordinators.any { it.getAndClearAnnotationClicked() }) {
             return true
