@@ -35,6 +35,9 @@ workflows:
         - 'actions/checkout@v3.7.0'
         - 'actions/checkout@v4.4.0'
         - 'actions/setup-node@v3.5.1'
+    '.github/workflows/plumber.yml':
+        - 'actions/checkout@v4.4.0'
+        - 'getplumber/plumber@v0.7.39'
     '.github/workflows/publish.yml':
         - 'actions/checkout@v3.7.0'
         - 'actions/setup-node@v4.4.0'
@@ -81,6 +84,11 @@ dependencies:
         commit: 'sha1-49933ea5288caeca8642d1e84afbd3f7d6820020'
         owner_id: 44036562
         repo_id: 189476904
+    'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9':
+        ref: 'v7.0.2'
+        commit: 'sha1-cf430e030ddbb5b0abf93d22962f4752f3646cd9'
+        owner_id: 44036562
+        repo_id: 192625955
     'actions/upload-artifact@v4.6.2':
         ref: 'v4.6.2'
         commit: 'sha1-ea165f8d65b6e75b540449e92b4886f43607fa02'
@@ -91,6 +99,19 @@ dependencies:
         commit: 'sha1-65225c179d3b2502f6eda7b3d15101a3f412366b'
         owner_id: 7513068
         repo_id: 167173644
+    'getplumber/plumber@v0.7.39':
+        ref: 'v0.7.39'
+        commit: 'sha1-09facb2dc36d715eaa31dc0a4a97008cde99cf5e'
+        owner_id: 255179076
+        repo_id: 1137327132
+        uses:
+            - 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9'
+            - 'github/codeql-action@915412ff23e8b7659517e607487dbeae018f2934'
+    'github/codeql-action@915412ff23e8b7659517e607487dbeae018f2934':
+        ref: 'v4.39.5'
+        commit: 'sha1-915412ff23e8b7659517e607487dbeae018f2934'
+        owner_id: 9919
+        repo_id: 259445878
     'oven-sh/setup-bun@v1.2.2':
         ref: 'v1.2.2'
         commit: 'sha1-f4d14e03ff726c06358e5557344e1da148b56cf7'

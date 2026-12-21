@@ -1,0 +1,16 @@
+# Plumber configuration. Every check keeps its default, apart from the two entries below.
+extends: plumber:default
+
+github:
+  controls:
+    githubActionMustComeFromAuthorizedSources:
+      includePlumberDefaults: true
+      trustedGithubActions:
+        # Applies the replies and labels of label-actions.yml on issues.
+        - dessant/label-actions
+    # Release tags must be protected by a ruleset. This repository has none for
+    # its tags, a setting only an admin can add, so the check is off here.
+    # Delete these lines once a ruleset targets the release tags.
+    # https://getplumber.io/docs/cli/issues/ISSUE-510
+    tagMustBeProtected:
+      enabled: false
