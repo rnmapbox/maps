@@ -12,7 +12,7 @@ extension Date {
 }
 
 @objc(RNMBXOfflineModule)
-class RNMBXOfflineModule: RCTEventEmitter {
+public class RNMBXOfflineModule: RCTEventEmitter {
   var hasListeners = false
   
   static let RNMapboxInfoMetadataKey = "_rnmapbox"

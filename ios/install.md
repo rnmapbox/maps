@@ -58,6 +58,17 @@ $RNMapboxMapsVersion = '= 11.33.0'
 
 If using expo managed workflow, set the "RNMapboxMapsVersion" variable. See the [expo guide](/plugin/install.md)
 
+## Using React Native's Swift Package Manager setup
+
+With React Native 0.88 and newer an app can integrate its native libraries through Swift Package Manager instead of CocoaPods. `@rnmapbox/maps` ships a `Package.swift` for that setup, so React Native's autolinking picks it up like any other library:
+
+- There is no Podfile, so there are no `$RNMapboxMaps` hooks to add.
+- The Mapbox SDK comes from the `mapbox-maps-ios` Swift package. Its version follows `mapbox.ios` in the `package.json` of `@rnmapbox/maps`: `~> 11.33.0` allows any `11.33.x`.
+- The minimum iOS version is 15.1.
+- The `NSLocationWhenInUseUsageDescription` key above is still needed to show the user's location.
+
+This is not the `$RNMapboxMapsSwiftPackageManager` option described below. That option is for apps that use CocoaPods and only changes where the `rnmapbox-maps` pod gets the Mapbox SDK from. With React Native's Swift Package Manager setup `@rnmapbox/maps` itself is a Swift package, and the Podfile variables (`$RNMapboxMapsVersion`, `$RNMapboxMapsSwiftPackageManager`) are not read.
+
 ## Using Swift Package Manager (experimental)
 
 By default the Mapbox SDK comes from CocoaPods. To get it through Swift Package Manager instead, set this at the top of your `ios/Podfile`:
