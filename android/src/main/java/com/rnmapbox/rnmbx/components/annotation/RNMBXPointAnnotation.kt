@@ -41,6 +41,8 @@ class RNMBXPointAnnotation(private val mContext: Context, private val mManager: 
     private var mAnchor: Array<Float>? = null
     private var mIsSelected = false
     private var mDraggable = false
+    private var mIconOpacity = 1.0
+    private var mIconSize = 1.0
     private var mChildView: View? = null
     private var mChildBitmap: Bitmap? = null
     private var mChildBitmapId: String? = null
@@ -191,6 +193,30 @@ class RNMBXPointAnnotation(private val mContext: Context, private val mManager: 
         }
     }
 
+    fun setIconOpacity(iconOpacity: Double) {
+        // Skip updating the annotation when the opacity hasn't changed
+        if (iconOpacity == mIconOpacity) {
+            return
+        }
+        mIconOpacity = iconOpacity
+        annotation?.let { annotation ->
+            annotation.iconOpacity = iconOpacity
+            pointAnnotations?.update(annotation)
+        }
+    }
+
+    fun setIconSize(iconSize: Double) {
+        // Skip updating the annotation when the size hasn't changed
+        if (iconSize == mIconSize) {
+            return
+        }
+        mIconSize = iconSize
+        annotation?.let { annotation ->
+            annotation.iconSize = iconSize
+            pointAnnotations?.update(annotation)
+        }
+    }
+
     fun setReactSelected(selected: Boolean) {
         if (selected && !mIsSelected) {
             pointAnnotations?.let {
@@ -240,7 +266,8 @@ class RNMBXPointAnnotation(private val mContext: Context, private val mManager: 
             PointAnnotationOptions()
                 .withPoint(it)
                 .withDraggable(mDraggable)
-                .withIconSize(1.0)
+                .withIconSize(mIconSize)
+                .withIconOpacity(mIconOpacity)
                 .withSymbolSortKey(10.0)
         }
         annotation = null
