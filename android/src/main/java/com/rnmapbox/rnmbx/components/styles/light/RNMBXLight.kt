@@ -1,6 +1,7 @@
 package com.rnmapbox.rnmbx.components.styles.light
 
 import android.content.Context
+import com.rnmapbox.rnmbx.utils.DetachedReadableMap
 import com.rnmapbox.rnmbx.components.AbstractMapFeature
 import com.mapbox.maps.MapboxMap
 import com.facebook.react.bridge.ReadableMap
@@ -14,7 +15,10 @@ import com.rnmapbox.rnmbx.v11compat.light.*
 
 class RNMBXLight(context: Context?) : AbstractMapFeature(context) {
     private var mMap: MapboxMap? = null
-    private var mReactStyle: ReadableMap? = null
+    // Kept as JSON, not the ReadableNativeMap (see DetachedReadableMap).
+    private var mReactStyleJson: String? = null
+    private val mReactStyle: ReadableMap?
+        get() = mReactStyleJson?.let { DetachedReadableMap.fromJson(it) }
     override fun addToMap(mapView: RNMBXMapView) {
         super.addToMap(mapView)
         mMap = mapView.getMapboxMap()
@@ -27,7 +31,7 @@ class RNMBXLight(context: Context?) : AbstractMapFeature(context) {
     }
 
     fun setReactStyle(reactStyle: ReadableMap?) {
-        mReactStyle = reactStyle
+        mReactStyleJson = reactStyle?.let { DetachedReadableMap.toJson(it) }
         setLight()
     }
 
