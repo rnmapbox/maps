@@ -27,4 +27,5 @@ export type NativeCameraStop = {
   paddingBottom?: Double;
   duration?: Double;
   mode?: number;
+  easing?: string;
 } | null;

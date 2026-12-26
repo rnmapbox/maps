@@ -845,6 +845,13 @@
         "description": "The easing or path the camera uses to animate to a new configuration."
       },
       {
+        "name": "animationEasing",
+        "required": false,
+        "type": "\\| 'linear'\n\\| 'easeIn'\n\\| 'easeOut'\n\\| 'easeInOut'",
+        "default": "none",
+        "description": "The timing curve for a `flyTo` animation. Omit it to keep the platform default."
+      },
+      {
         "name": "followUserLocation",
         "required": false,
         "type": "boolean",
@@ -993,6 +1000,13 @@
               "type": "'flyTo' \\| 'easeTo' \\| 'linearTo' \\| 'moveTo' \\| 'none'",
               "default": "none",
               "description": "The easing or path the camera uses to animate to a new configuration."
+            },
+            {
+              "name": "animationEasing",
+              "required": false,
+              "type": "'linear' \\| 'easeIn' \\| 'easeOut' \\| 'easeInOut'",
+              "default": "none",
+              "description": "The timing curve for a `flyTo` animation. Omit it to keep the platform default."
             }
           ]
         },

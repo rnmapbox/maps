@@ -1,6 +1,7 @@
 package com.rnmapbox.rnmbx.components.camera
 
 import android.animation.Animator
+import android.animation.TimeInterpolator
 import android.animation.ValueAnimator
 import com.mapbox.maps.plugin.animation.MapAnimationOptions
 import com.mapbox.maps.MapboxMap
@@ -36,7 +37,8 @@ class CameraUpdateItem(
     private val mCameraUpdate: CameraOptions,
     val duration: Int,
     private val mCallback: Animator.AnimatorListener?,
-    @param:CameraMode.Mode private val mCameraMode: Int
+    @param:CameraMode.Mode private val mCameraMode: Int,
+    private val mFlightEasing: TimeInterpolator? = null
 ) : RunnableFuture<Void?> {
     private var isCameraActionFinished = false
     private var isCameraActionCancelled = false
@@ -99,6 +101,7 @@ class CameraUpdateItem(
             animationOptions.apply { duration(duration.toLong()) }
         }
         if (mCameraMode == CameraMode.FLIGHT) {
+            mFlightEasing?.let { animationOptions.interpolator(it) }
             map.flyToV11(mCameraUpdate, animationOptions, callback)
         } else if (mCameraMode == CameraMode.LINEAR) {
             map.easeToV11(

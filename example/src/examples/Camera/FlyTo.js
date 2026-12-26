@@ -49,6 +49,7 @@ class FlyTo extends React.Component {
 
     this.state = {
       location: FlyTo.SF_OFFICE_LOCATION,
+      easingIndex: 0,
     };
 
     this._flyToOptions = [
@@ -57,6 +58,14 @@ class FlyTo extends React.Component {
       { label: '0,0', data: FlyTo.ZERO_ZERO },
       { label: '0,10', data: FlyTo.ZERO_TEN },
       { label: '10,0', data: FlyTo.TEN_ZERO },
+    ];
+
+    this._easingOptions = [
+      { label: 'Default', data: undefined },
+      { label: 'Linear', data: 'linear' },
+      { label: 'Ease in', data: 'easeIn' },
+      { label: 'Ease out', data: 'easeOut' },
+      { label: 'Ease in-out', data: 'easeInOut' },
     ];
 
     this.onFlyToPress = this.onFlyToPress.bind(this);
@@ -79,11 +88,17 @@ class FlyTo extends React.Component {
           selectedIndex={this.state.selectedIndex}
           onPress={(i) => this.onFlyToPress(i)}
         />
+        <ButtonGroup
+          buttons={this._easingOptions.map((i) => i.label)}
+          selectedIndex={this.state.easingIndex}
+          onPress={(i) => this.setState({ easingIndex: i })}
+        />
         <Mapbox.MapView style={styles.matchParent}>
           <Mapbox.Camera
             zoomLevel={16}
             animationMode={'flyTo'}
             animationDuration={6000}
+            animationEasing={this._easingOptions[this.state.easingIndex].data}
             centerCoordinate={this.state.location}
           />
 
@@ -115,7 +130,8 @@ const metadata = {
   title: 'FlyTo',
   tags: ['Camera'],
   docs: `
-Change camera via change of camera properties
+Change camera via change of camera properties.
+Pick an easing to change the timing curve of the flight.
 `,
   excludeFromPercy: true,
   webSupported: true,
