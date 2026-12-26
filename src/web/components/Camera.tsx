@@ -6,8 +6,10 @@ import {
   useImperativeHandle,
   useRef,
 } from 'react';
+import UnitBezier from '@mapbox/unitbezier';
 
 import {
+  type CameraAnimationEasing,
   type CameraAnimationMode,
   type CameraPadding,
   type CameraProps,
@@ -88,11 +90,27 @@ function toCameraOptions(
   return options;
 }
 
+// Same control points as the native presets, so all platforms fly alike.
+const FLIGHT_EASINGS: Record<CameraAnimationEasing, UnitBezier> = {
+  linear: new UnitBezier(0, 0, 1, 1),
+  easeIn: new UnitBezier(0.58, 0, 1, 1),
+  easeOut: new UnitBezier(0, 0, 0.42, 1),
+  easeInOut: new UnitBezier(0.42, 0, 0.58, 1),
+};
+
+function flightEasing(
+  name: CameraAnimationEasing | undefined,
+): Pick<mapboxgl.AnimationOptions, 'easing'> {
+  const curve = name && FLIGHT_EASINGS[name];
+  return curve ? { easing: (progress) => curve.solve(progress) } : {};
+}
+
 function moveCamera(
   map: mapboxgl.Map,
   options: mapboxgl.CameraOptions,
   mode: CameraAnimationMode | undefined,
   duration: number | undefined,
+  easing: CameraAnimationEasing | undefined,
 ) {
   switch (mode) {
     case 'easeTo':
@@ -111,7 +129,7 @@ function moveCamera(
       break;
     case 'flyTo':
     default:
-      map.flyTo({ ...options, duration });
+      map.flyTo({ ...options, duration, ...flightEasing(easing) });
       break;
   }
 }
@@ -122,6 +140,7 @@ function applyStop(map: mapboxgl.Map, stop: CameraStop) {
     toCameraOptions(map, stop),
     stop.animationMode,
     stop.animationDuration,
+    stop.animationEasing,
   );
 }
 
@@ -164,6 +183,7 @@ function propsStop(props: CameraProps): CameraStop | undefined {
     padding,
     animationDuration: props.animationDuration,
     animationMode: props.animationMode,
+    animationEasing: props.animationEasing,
   };
 }
 

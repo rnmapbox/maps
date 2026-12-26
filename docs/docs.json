@@ -849,7 +849,7 @@
         "required": false,
         "type": "\\| 'linear'\n\\| 'easeIn'\n\\| 'easeOut'\n\\| 'easeInOut'",
         "default": "none",
-        "description": "The timing curve for a `flyTo` animation. Omit it to keep the platform default."
+        "description": "The timing curve for a `flyTo` animation. Omit it to keep the platform default.\n\nCubic Bézier control points: `linear` (0, 0, 1, 1), `easeIn` (0.58, 0, 1, 1),\n`easeOut` (0, 0, 0.42, 1), `easeInOut` (0.42, 0, 0.58, 1).\n`easeIn` and `easeOut` differ from the CSS curves of the same name."
       },
       {
         "name": "followUserLocation",
@@ -1006,7 +1006,7 @@
               "required": false,
               "type": "'linear' \\| 'easeIn' \\| 'easeOut' \\| 'easeInOut'",
               "default": "none",
-              "description": "The timing curve for a `flyTo` animation. Omit it to keep the platform default."
+              "description": "The timing curve for a `flyTo` animation. Omit it to keep the platform default.\n\nCubic Bézier control points: `linear` (0, 0, 1, 1), `easeIn` (0.58, 0, 1, 1),\n`easeOut` (0, 0, 0.42, 1), `easeInOut` (0.42, 0, 0.58, 1).\n`easeIn` and `easeOut` differ from the CSS curves of the same name."
             }
           ]
         },
