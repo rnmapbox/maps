@@ -333,6 +333,17 @@ open class RNMBXMapViewManager(context: ReactApplicationContext, val viewTagReso
         mapView.setReactAttributionPosition(mapValue)
     }
 
+    @ReactProp(name = "attributionTintColor")
+    override fun setAttributionTintColor(mapView: RNMBXMapView, value: Dynamic) {
+        mapView.setReactAttributionTintColor(
+            when (value.type) {
+                ReadableType.Number -> value.asInt()
+                ReadableType.Map -> ColorPropConverter.getColor(value.asMap(), mapView.context)
+                else -> null // the prop was removed
+            }
+        )
+    }
+
     @ReactProp(name = "attributionViewMargins")
     override fun setAttributionViewMargins(mapView: RNMBXMapView, scaleBarMargins: Dynamic) {
         val mapValue = scaleBarMargins.asMap()

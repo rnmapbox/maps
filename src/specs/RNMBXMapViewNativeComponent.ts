@@ -1,4 +1,8 @@
-import type { HostComponent, ViewProps } from 'react-native';
+import type {
+  HostComponent,
+  ProcessedColorValue,
+  ViewProps,
+} from 'react-native';
 import codegenNativeComponent from 'react-native/Libraries/Utilities/codegenNativeComponent';
 import {
   type BubblingEventHandler,
@@ -37,6 +41,7 @@ type OnMapChangeEventType = { type: string; payload: string };
 export interface NativeProps extends ViewProps {
   attributionEnabled?: OptionalProp<boolean>;
   attributionPosition?: UnsafeMixed<any>;
+  attributionTintColor?: OptionalProp<ProcessedColorValue>;
 
   logoEnabled?: OptionalProp<boolean>;
   logoPosition?: UnsafeMixed<any>;

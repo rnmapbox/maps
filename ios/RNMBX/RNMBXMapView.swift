@@ -941,6 +941,7 @@ open class RNMBXMapView: UIView, RCTInvalidating {
 
   var attributionEnabled: OrnamentVisibility? = nil
   var attributionOptions: (position: OrnamentPosition, margins: CGPoint)? = nil
+  var attributionTintColor: UIColor? = nil
 
   @objc public func setReactAttributionEnabled(_ value: Bool) {
     attributionEnabled = value ? .visible : .hidden
@@ -955,6 +956,13 @@ open class RNMBXMapView: UIView, RCTInvalidating {
       mapView.ornaments.options.attributionButton.position = options.position
       mapView.ornaments.options.attributionButton.margins = options.margins
     }
+    // nil is the SDK default: the button inherits the view's tint
+    mapView.ornaments.options.attributionButton.tintColor = attributionTintColor
+  }
+
+  @objc public func setReactAttributionTintColor(_ value: Any?) {
+    attributionTintColor = value.flatMap { RCTConvert.uiColor($0) }
+    changed(.attribution)
   }
 
   @objc public func setReactAttributionPosition(_ position: [String: NSNumber]) {

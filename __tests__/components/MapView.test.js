@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { processColor } from 'react-native';
 import { fireEvent, render } from '@testing-library/react-native';
 
 import MapView from '../../src/components/MapView';
@@ -206,6 +207,17 @@ describe('MapView', () => {
         debugOptions: ['tileBorders', 'collision'],
       });
       expect(props.debugOptions).toEqual(['tileBorders', 'collision']);
+    });
+
+    test('passes attributionTintColor through processColor', () => {
+      const props = renderNativeProps({ attributionTintColor: 'red' });
+      expect(props.attributionTintColor).toBe(processColor('red'));
+    });
+
+    // Native code restores the SDK default color when no color arrives.
+    test('does not pass attributionTintColor unless set', () => {
+      const props = renderNativeProps({});
+      expect(props.attributionTintColor).toBeUndefined();
     });
   });
 });

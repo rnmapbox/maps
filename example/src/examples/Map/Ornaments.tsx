@@ -81,6 +81,9 @@ const Ornaments = () => {
   });
 
   const [compassImage, setCompassImage] = useState<CompassImage | undefined>();
+  const [attributionTintColor, setAttributionTintColor] = useState<
+    string | undefined
+  >();
   const [compassFadeWhenNorth, setCompassFadeWhenNorth] = useState<
     boolean | undefined
   >(undefined);
@@ -127,6 +130,7 @@ const Ornaments = () => {
         logoPosition={POSITIONS[position[OrnamentType.Logo]]}
         attributionEnabled={visibility[OrnamentType.Attribution]}
         attributionPosition={POSITIONS[position[OrnamentType.Attribution]]}
+        attributionTintColor={attributionTintColor}
         compassEnabled={visibility[OrnamentType.Compass]}
         compassPosition={POSITIONS[position[OrnamentType.Compass]]}
         compassImage={compassImage}
@@ -157,6 +161,18 @@ const Ornaments = () => {
           position={position}
           onPressVisibility={handlePressVisibility}
           onPressPosition={handlePressPosition}
+        />
+        <Button
+          title={'Tint: ' + attributionTintColor}
+          onPress={() => {
+            if (!attributionTintColor) {
+              setAttributionTintColor('red');
+            } else if (attributionTintColor === 'red') {
+              setAttributionTintColor('white');
+            } else {
+              setAttributionTintColor(undefined);
+            }
+          }}
         />
 
         <Divider style={styles.divider} />
@@ -235,6 +251,7 @@ const metadata: ExampleWithMetadata['metadata'] = {
     'MapView#logoPosition',
     'MapView#attributionEnabled',
     'MapView#attributionPosition',
+    'MapView#attributionTintColor',
     'MapView#compassEnabled',
     'MapView#compassPosition',
     'MapView#compassImage',

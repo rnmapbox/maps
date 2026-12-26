@@ -146,6 +146,13 @@ using namespace facebook::react;
         _view.reactAttributionPosition = attributionPosition;
     }
 
+    id attributionTintColor = RNMBXConvertFollyDynamicToId(newViewProps.attributionTintColor);
+    if (attributionTintColor != nil) {
+        _view.reactAttributionTintColor = attributionTintColor;
+    } else if (oldProps && RNMBXConvertFollyDynamicToId(oldViewProps.attributionTintColor) != nil) {
+        _view.reactAttributionTintColor = nil;
+    }
+
     RNMBX_REMAP_OPTIONAL_PROP_BOOL(logoEnabled, reactLogoEnabled)
 
     id logoPosition = RNMBXConvertFollyDynamicToId(newViewProps.logoPosition);
