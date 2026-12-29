@@ -133,6 +133,10 @@ The easing or path the camera uses to animate to a new configuration.
 ```
 The timing curve for a `flyTo` animation. Omit it to keep the platform default.
 
+Cubic Bézier control points: `linear` (0, 0, 1, 1), `easeIn` (0.58, 0, 1, 1),
+`easeOut` (0, 0, 0.42, 1), `easeInOut` (0.42, 0, 0.58, 1).
+`easeIn` and `easeOut` differ from the CSS curves of the same name.
+
 
   
 ### followUserLocation
@@ -233,7 +237,11 @@ compatibility; the root `padding` prop should be used instead. */
   padding: {paddingLeft: number, paddingRight: number, paddingTop: number, paddingBottom: number}; /* The viewport padding in points. An omitted edge keeps its current padding. */
   animationDuration: number; /* The duration the map takes to animate to a new configuration. */
   animationMode: 'flyTo' \| 'easeTo' \| 'linearTo' \| 'moveTo' \| 'none'; /* The easing or path the camera uses to animate to a new configuration. */
-  animationEasing: 'linear' \| 'easeIn' \| 'easeOut' \| 'easeInOut'; /* The timing curve for a `flyTo` animation. Omit it to keep the platform default. */
+  animationEasing: 'linear' \| 'easeIn' \| 'easeOut' \| 'easeInOut'; /* The timing curve for a `flyTo` animation. Omit it to keep the platform default.
+
+Cubic Bézier control points: `linear` (0, 0, 1, 1), `easeIn` (0.58, 0, 1, 1),
+`easeOut` (0, 0, 0.42, 1), `easeInOut` (0.42, 0, 0.58, 1).
+`easeIn` and `easeOut` differ from the CSS curves of the same name. */
 }
 ```
 The configuration that the camera falls back on, if no other values are specified.

@@ -5,6 +5,7 @@ export {
   UserTrackingMode,
   type CameraPadding,
   type CameraAnimationMode,
+  type CameraAnimationEasing,
   type CameraBounds,
   type CameraBoundsWithPadding,
   type CameraStop,
