@@ -873,6 +873,7 @@ open class RNMBXMapView(private val mContext: Context, var mManager: RNMBXMapVie
     }
 
     fun setReactStyleURL(styleURL: String) {
+        if (styleURL == mStyleURL) return
         mStyleURL = styleURL
         changes.add(Property.STYLE_URL)
     }
