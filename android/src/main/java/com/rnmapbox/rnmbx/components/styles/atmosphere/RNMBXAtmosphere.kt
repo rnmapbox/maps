@@ -1,6 +1,7 @@
 package com.rnmapbox.rnmbx.components.styles.atmosphere
 
 import android.content.Context
+import com.rnmapbox.rnmbx.utils.DetachedReadableMap
 import com.facebook.react.bridge.ReadableMap
 import com.mapbox.maps.MapboxMap
 import com.mapbox.maps.extension.style.atmosphere.generated.Atmosphere
@@ -20,11 +21,13 @@ class RNMBXAtmosphere(context: Context?) : AbstractSourceConsumer(context) {
     @JvmField
     protected var mMap: MapboxMap? = null
 
-    @JvmField
-    protected var mReactStyle: ReadableMap? = null
+    // Kept as JSON, not the ReadableNativeMap (see DetachedReadableMap).
+    private var mReactStyleJson: String? = null
+    protected val mReactStyle: ReadableMap?
+        get() = mReactStyleJson?.let { DetachedReadableMap.fromJson(it) }
 
     fun setReactStyle(reactStyle: ReadableMap?) {
-        mReactStyle = reactStyle
+        mReactStyleJson = reactStyle?.let { DetachedReadableMap.toJson(it) }
         if (mAtmosphere != null) {
             addStyles()
         }
