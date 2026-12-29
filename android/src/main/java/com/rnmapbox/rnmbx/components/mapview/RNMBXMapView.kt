@@ -1633,7 +1633,11 @@ open class RNMBXMapView(private val mContext: Context, var mManager: RNMBXMapVie
     }
 
     init {
-        offscreenAnnotationViewContainer = FrameLayout(getContext())
+        // Fabric lays out these views itself; a FrameLayout pass here would size them all to this 0x0 box.
+        offscreenAnnotationViewContainer = object : FrameLayout(getContext()) {
+            override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) = setMeasuredDimension(0, 0)
+            override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {}
+        }
         val p = FrameLayout.LayoutParams(0, 0)
         p.setMargins(-10000, -10000, -10000, -10000)
         offscreenAnnotationViewContainer?.setLayoutParams(p)
