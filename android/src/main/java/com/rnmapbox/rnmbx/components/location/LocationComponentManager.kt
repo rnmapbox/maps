@@ -52,6 +52,7 @@ class LocationComponentManager(
     )
 
     private var mNeedsFullUpdate = true
+    private var mStateBeforeSkippedChanges: State? = null
 
     private var mLocationManagerStarted = false
 
@@ -115,6 +116,9 @@ class LocationComponentManager(
             // the loationComponent that will not be stopped. See https://github.com/mapbox/mapbox-maps-android/issues/2017
             if (!newState.enabled) {
                 stopLocationManager()
+            }
+            if (mStateBeforeSkippedChanges == null) {
+                mStateBeforeSkippedChanges = oldState
             }
             return
         }
@@ -241,6 +245,12 @@ class LocationComponentManager(
         if (mState.enabled) {
             holdLocationProviderBriefly()
         }
+    }
+
+    fun onAttachedToWindow() {
+        val stateBeforeSkippedChanges = mStateBeforeSkippedChanges ?: return
+        mStateBeforeSkippedChanges = null
+        applyStateChanges(mMapView, stateBeforeSkippedChanges, mState, true)
     }
 
     fun onDestroy() {

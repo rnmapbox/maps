@@ -1954,6 +1954,9 @@ open class RNMBXMapView(private val mContext: Context, var mManager: RNMBXMapVie
         super.onAttachedToWindow()
         Handler(Looper.getMainLooper()).post {
             lifecycle.afterAttachFromLooper()
+            if (!mapReleased && isAttachedToWindow) {
+                mLocationComponentManager?.onAttachedToWindow()
+            }
             // Camera.addToMap applies defaultSettings in the attach callbacks (#4213).
             startupCameraEvents.markReady()
         }
