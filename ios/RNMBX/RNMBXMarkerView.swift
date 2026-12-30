@@ -45,7 +45,6 @@ public class RNMBXMarkerView: UIView, RNMBXMapComponent {
   // MARK: - Instance variables
   
   static let key = "RNMBXMarkerView"
-  let id: String = "marker-\(UUID().uuidString)"
   
   weak var map: RNMBXMapView?
   weak var _annotationView: RNMBXMarkerViewParentViewAnnotation?
@@ -212,7 +211,7 @@ public class RNMBXMarkerView: UIView, RNMBXMapComponent {
 
     do {
       let options = getOptions()
-      try annotationManager.add(annotationView, id: id, options: options)
+      try annotationManager.add(annotationView, id: "marker-\(UUID().uuidString)", options: options)
       didAddToMap = true
     } catch {
       Logger.log(level: .error, message: "[MarkerView] Error adding annotation", error: error)
