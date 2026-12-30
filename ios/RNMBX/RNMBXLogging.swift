@@ -168,7 +168,7 @@ public class RNMBXLogger : NSObject {
 }
 
 @objc(RNMBXLogging)
-class RNMBXLogging: RCTEventEmitter {
+public class RNMBXLogging: RCTEventEmitter {
   static var shared : RNMBXLogging? = nil
   
   enum ErrorType {
@@ -183,7 +183,7 @@ class RNMBXLogging: RCTEventEmitter {
     Logger.sharedInstance.level = logLevel
   }
   
-  override init() {
+  public override init() {
     super.init()
     if let _ = RNMBXLogging.shared {
       // seems to happen on reload in debug versions
@@ -204,12 +204,12 @@ class RNMBXLogging: RCTEventEmitter {
   }
   
   @objc
-  static override func requiresMainQueueSetup() -> Bool {
+  public static override func requiresMainQueueSetup() -> Bool {
       return true
   }
   
   @objc
-  override func supportedEvents() -> [String] {
+  public override func supportedEvents() -> [String] {
       return ["LogEvent"];
   }
 }

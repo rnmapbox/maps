@@ -129,7 +129,7 @@ extension RNMBXAppleLocationProviderProxy {
 // MARK: - RNMBXLocationModule
 
 @objc(RNMBXLocationModule)
-class RNMBXLocationModule: RCTEventEmitter {
+public class RNMBXLocationModule: RCTEventEmitter {
   static weak var shared : RNMBXLocationModule? = nil
   
   var _locationProvider : LocationProvider & HeadingProvider = AppleLocationProvider()
@@ -142,7 +142,7 @@ class RNMBXLocationModule: RCTEventEmitter {
 
   var throttler = EventThrottler()
 
-  override init() {
+  public override init() {
     super.init()
     RNMBXLocationModule.shared = self
   }
@@ -152,11 +152,11 @@ class RNMBXLocationModule: RCTEventEmitter {
   }
   
   @objc
-  override static func requiresMainQueueSetup() -> Bool {
+  public override static func requiresMainQueueSetup() -> Bool {
     return true
   }
   
-  @objc override func supportedEvents() -> [String]
+  @objc public override func supportedEvents() -> [String]
   {
     return [RCT_MAPBOX_USER_LOCATION_UPDATE];
   }
@@ -285,13 +285,13 @@ class RNMBXLocationModule: RCTEventEmitter {
   }
 
   @objc
-  override func startObserving() {
+  public override func startObserving() {
     super.startObserving()
     hasListener = true
   }
   
   @objc
-  override func stopObserving() {
+  public override func stopObserving() {
     super.stopObserving()
     throttler.cancel()
     hasListener = false
