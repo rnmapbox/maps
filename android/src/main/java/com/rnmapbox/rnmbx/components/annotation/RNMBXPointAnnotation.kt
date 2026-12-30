@@ -2,6 +2,8 @@ package com.rnmapbox.rnmbx.components.annotation
 
 import android.content.Context
 import android.graphics.Bitmap
+import android.os.Handler
+import android.os.Looper
 import com.rnmapbox.rnmbx.components.AbstractMapFeature
 import com.mapbox.maps.plugin.annotation.generated.PointAnnotation
 import com.mapbox.maps.MapboxMap
@@ -85,7 +87,10 @@ class RNMBXPointAnnotation(private val mContext: Context, private val mManager: 
                     calloutView = null
                     mChildBitmap = null
                     mChildBitmapId = null
-                    updateOptions()
+                    // On unmount, Fabric removes the child before the annotation, so wait for the batch to finish.
+                    Handler(Looper.getMainLooper()).post {
+                        if (mMapView != null && mChildView == null) updateOptions()
+                    }
                 }
             })
         }
