@@ -8,6 +8,8 @@ import android.graphics.BitmapFactory
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
 import com.facebook.react.bridge.ColorPropConverter
+import com.facebook.react.bridge.LifecycleEventListener
+import com.facebook.react.bridge.ReactContext
 import com.facebook.react.bridge.ReadableArray
 import com.facebook.react.bridge.ReadableMap
 import com.facebook.react.bridge.ReadableType
@@ -49,12 +51,13 @@ enum class RenderMode {
     GPS, COMPASS, NORMAL
 }
 
-class RNMBXNativeUserLocation(context: Context) : AbstractMapFeature(context), OnMapReadyCallback, Style.OnStyleLoaded {
+class RNMBXNativeUserLocation(context: Context) : AbstractMapFeature(context), OnMapReadyCallback, Style.OnStyleLoaded, LifecycleEventListener {
     private var mEnabled = true
     private var mMap: MapboxMap? = null
     private var mMBXMapView: RNMBXMapView? = null
     private var mRenderMode : RenderMode = RenderMode.NORMAL;
     private var mContext : Context = context
+    private var mPulsingPaused = false
 
     private var imageManager: ImageManager? = null
 
@@ -203,7 +206,7 @@ class RNMBXNativeUserLocation(context: Context) : AbstractMapFeature(context), O
                 }
             }
         }
-        if (!visible) {
+        if (!visible || mPulsingPaused) {
             location2.pulsingEnabled = false
         }
     }
@@ -234,15 +237,36 @@ class RNMBXNativeUserLocation(context: Context) : AbstractMapFeature(context), O
         mMBXMapView = mapView
         _fetchImages(mapView)
         _apply()
+        (mContext as? ReactContext)?.addLifecycleEventListener(this)
     }
 
     override fun removeFromMap(mapView: RNMBXMapView, reason: RemovalReason): Boolean {
         mEnabled = false
+        (mContext as? ReactContext)?.removeLifecycleEventListener(this)
         mMapView?.locationComponentManager?.showNativeUserLocation(false, visible)
         mMap?.getStyle(this)
         mMBXMapView = null
         return super.removeFromMap(mapView, reason)
     }
+
+    // The map view stays started while the app is in the background, and before Android 13 the system
+    // doesn't pause animators there, so the pulsing has to be stopped here.
+    override fun onHostPause() {
+        val location2 = mMapView?.mapView?.location2 ?: return
+        if (location2.pulsingEnabled) {
+            mPulsingPaused = true
+            location2.pulsingEnabled = false
+        }
+    }
+
+    override fun onHostResume() {
+        if (!mPulsingPaused) return
+        mPulsingPaused = false
+        mMapView?.mapView?.location2?.pulsingEnabled =
+            visible && (pulsing?.getAndLogIfNotBoolean("isEnabled") ?: true)
+    }
+
+    override fun onHostDestroy() {}
 
     @SuppressLint("MissingPermission")
     override fun onMapReady(mapboxMap: MapboxMap) {
