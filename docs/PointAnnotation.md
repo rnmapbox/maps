@@ -67,6 +67,25 @@ Enable or disable dragging. Defaults to false.
   _defaults to:_ `false`
 
   
+### iconOpacity
+
+```tsx
+number
+```
+Opacity of the annotation, from 0 to 1. Defaults to 1.
+
+[Point Annotation Opacity and Size](../examples/Annotations/PointAnnotationOpacityAndSize)
+  
+### iconSize
+
+```tsx
+number
+```
+Scale of the annotation, where 1 is full size. Defaults to 1. It scales
+around `anchor`, so the anchor stays on `coordinate`.
+
+[Point Annotation Opacity and Size](../examples/Annotations/PointAnnotationOpacityAndSize)
+  
 ### coordinate
 
 ```tsx
