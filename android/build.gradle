@@ -46,7 +46,12 @@ buildscript {
 apply plugin: 'com.facebook.react'
 apply plugin: 'com.android.library'
 
-if (safeExtGet("RNMapboxMapsImpl", defaultMapboxMapsImpl) == "mapbox") {
+// AGP 9 ships built-in Kotlin support and registers the `kotlin` extension
+// itself. Applying the Kotlin plugin on top of it fails configuration with
+// "Cannot add extension with name 'kotlin'". Only apply it when nothing has
+// registered that extension yet.
+if (safeExtGet("RNMapboxMapsImpl", defaultMapboxMapsImpl) == "mapbox" &&
+    project.extensions.findByName('kotlin') == null) {
   apply plugin: 'kotlin-android'
 }
 
@@ -211,6 +216,9 @@ Please upgrade to Mapbox v11.x or use @rnmapbox/maps 10.2.x
                     }
                 }
 
+                // The compat dirs above contain only Kotlin sources. AGP 9's built-in
+                // Kotlin compiles kotlin.srcDirs only, not extra java.srcDirs, so mirror them.
+                kotlin.srcDirs += java.srcDirs
             }
         }
 
