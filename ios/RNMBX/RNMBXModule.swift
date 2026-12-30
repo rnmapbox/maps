@@ -151,6 +151,29 @@ class RNMBXModule : NSObject {
     }
   }
 
+  /// Sets `MapboxCommonSettings.worldview` in the persistent settings storage, see https://docs.mapbox.com/help/dive-deeper/maps-internationalization/
+  @objc func setWorldview(_ worldview: Any?,
+    resolver: @escaping RCTPromiseResolveBlock,
+    rejecter: @escaping RCTPromiseRejectBlock) {
+    let settings = SettingsServiceFactory.getInstance(storageType: .persistent)
+    let result: Result<Void, SettingsServiceError>
+    switch worldview {
+    case let code as String:
+      result = settings.set(key: MapboxCommonSettings.worldview, value: code)
+    case nil, is NSNull:
+      result = settings.erase(key: MapboxCommonSettings.worldview)
+    default:
+      rejecter("error", "setWorldview: worldview must be a string or null, got \(worldview ?? "nil")", nil)
+      return
+    }
+    switch result {
+    case .success:
+      resolver(nil)
+    case .failure(let error):
+      rejecter("error", "setWorldview: \(error.localizedDescription)", error)
+    }
+  }
+
   @objc func clearData(_ resolver: @escaping RCTPromiseResolveBlock,
     rejecter: @escaping RCTPromiseRejectBlock) {
 

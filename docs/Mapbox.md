@@ -112,6 +112,23 @@ Optional helper for `setLanguage`: rewrites a tag into the form the Mapbox tile 
 await Mapbox.setLanguage(normalizeLanguageTag('zh-TW')); // zh-Hant
 ```
 
+### setWorldview(worldview)
+
+#### arguments
+| Name | Type | Required | Description  |
+| ---- | :--: | :------: | :----------: |
+| `worldview` | `String \| null` | `Yes` | Worldview code, such as `US`, `CN`, `IN` or `JP`, `null` to reset |
+
+#### Description
+Sets the worldview of all maps in the app, which decides how disputed boundaries and their labels are drawn, by setting `MapboxCommonSettings.worldview` as described in [Mapbox's internationalization guide](https://docs.mapbox.com/help/dive-deeper/maps-internationalization/), which also lists the available worldviews. Without it, Mapbox picks the worldview from the device locale. Returns a promise that rejects if the setting can't be written.
+
+The value is passed to Mapbox unchanged, and like upstream it's stored persistently, so it applies to later app launches too until it's set again or reset with `null`. Set it before showing a map: Maps SDK versions before 11.38 don't update boundary lines when the worldview changes while a map is shown.
+
+```js
+await Mapbox.setWorldview('IN');
+await Mapbox.setWorldview(null);
+```
+
 ## Android only
 ### requestAndroidLocationPermissions()
 #### Description

@@ -91,6 +91,10 @@ export const setLanguage = async (_language: string | string[] | null) => {
   warnUnimplemented('setLanguage');
 };
 
+export const setWorldview = async (_worldview: string | null) => {
+  warnUnimplemented('setWorldview');
+};
+
 export const setWellKnownTileServer = (_tileServer: string) => {};
 
 export const clearData = async () => {};
@@ -112,6 +116,7 @@ const MapboxModule = {
   setTelemetryEnabled,
   setConnected,
   setLanguage,
+  setWorldview,
   normalizeLanguageTag,
   setWellKnownTileServer,
   clearData,
