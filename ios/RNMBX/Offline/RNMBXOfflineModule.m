@@ -23,6 +23,10 @@ RCT_EXTERN_METHOD(getPackStatus:(NSString *)name
                   rejecter:(RCTPromiseRejectBlock)reject)
 
 
+RCT_EXTERN_METHOD(getStylePack:(NSString *)styleURI
+                  resolver:(RCTPromiseResolveBlock)resolve
+                  rejecter:(RCTPromiseRejectBlock)reject)
+
 RCT_EXTERN_METHOD(deletePack:(NSString *)name
                   resolver:(RCTPromiseResolveBlock)resolve
                   rejecter:(RCTPromiseRejectBlock)reject)

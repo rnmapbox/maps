@@ -230,6 +230,44 @@ class RNMBXOfflineModule: RCTEventEmitter {
   }
   
   @objc
+  func getStylePack(_ styleURI: String,
+                    resolver: @escaping RCTPromiseResolveBlock,
+                    rejecter: @escaping RCTPromiseRejectBlock) {
+    guard let uri = StyleURI(rawValue: styleURI) else {
+      rejecter("RNMBXOfflineModule.getStylePack", "Style URL is invalid", nil)
+      return
+    }
+    DispatchQueue.main.async {
+      // an OfflineManager only answers on the thread that created it, so this call
+      // makes its own on main and keeps it alive until the callback runs (#4252)
+      let offlineManager = OfflineManager()
+      offlineManager.stylePack(for: uri) { result in
+        withExtendedLifetime(offlineManager) {
+          switch result {
+          case .success(let stylePack):
+            var payload: [String: Any] = [
+              "styleURI": stylePack.styleURI,
+              "requiredResourceCount": stylePack.requiredResourceCount,
+              "completedResourceCount": stylePack.completedResourceCount,
+              "completedResourceSize": stylePack.completedResourceSize,
+            ]
+            if let expires = stylePack.expires {
+              payload["expires"] = expires.toJSONString()
+            }
+            resolver(payload)
+          case .failure(let error):
+            if let error = error as? StylePackError, case .doesNotExist = error {
+              resolver(nil)
+            } else {
+              rejecter("RNMBXOfflineModule.getStylePack", error.localizedDescription, error)
+            }
+          }
+        }
+      }
+    }
+  }
+
+  @objc
   func resumePackDownload(_ name: String, resolver: @escaping RCTPromiseResolveBlock, rejecter: @escaping RCTPromiseRejectBlock)
   {
     DispatchQueue.main.async {
