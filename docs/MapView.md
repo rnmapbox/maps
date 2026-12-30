@@ -150,6 +150,18 @@ Adds attribution offset, e.g. `{top: 8, left: 8}` will put attribution button in
 
 [Ornaments](../examples/Map/Ornaments)
   
+### attributionTintColor
+
+```tsx
+ColorValue
+```
+The color of the attribution button (the ⓘ icon), e.g. `'white'`.
+Sets `ornaments.options.attributionButton.tintColor` on iOS and `attribution.iconColor` on Android.
+When not set, or removed, the SDK default color is used.
+Attribution must stay legible, see [Mapbox attribution](https://docs.mapbox.com/help/getting-started/attribution/).
+
+[Ornaments](../examples/Map/Ornaments)
+  
 ### tintColor
 
 ```tsx

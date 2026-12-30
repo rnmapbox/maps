@@ -430,6 +430,7 @@
             "MapView#logoPosition",
             "MapView#attributionEnabled",
             "MapView#attributionPosition",
+            "MapView#attributionTintColor",
             "MapView#compassEnabled",
             "MapView#compassPosition",
             "MapView#compassImage",

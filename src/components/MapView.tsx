@@ -3,6 +3,8 @@ import {
   View,
   StyleSheet,
   NativeModules,
+  processColor,
+  type ColorValue,
   type ViewProps,
   type NativeSyntheticEvent,
   type NativeMethods,
@@ -278,6 +280,14 @@ type Props = ViewProps & {
    * Adds attribution offset, e.g. `{top: 8, left: 8}` will put attribution button in top-left corner of the map. By default on Android, the attribution with information icon (i) will be on the bottom left, while on iOS the mapbox logo will be on bottom left with information icon (i) on bottom right. Read more about mapbox attribution [here](https://docs.mapbox.com/help/getting-started/attribution/)
    */
   attributionPosition?: OrnamentPositonProp;
+
+  /**
+   * The color of the attribution button (the ⓘ icon), e.g. `'white'`.
+   * Sets `ornaments.options.attributionButton.tintColor` on iOS and `attribution.iconColor` on Android.
+   * When not set, or removed, the SDK default color is used.
+   * Attribution must stay legible, see [Mapbox attribution](https://docs.mapbox.com/help/getting-started/attribution/).
+   */
+  attributionTintColor?: ColorValue;
 
   /**
    * MapView's tintColor
@@ -1362,6 +1372,7 @@ class MapView extends NativeBridgeComponent(
   render() {
     const props = {
       ...this.props,
+      attributionTintColor: processColor(this.props.attributionTintColor),
       contentInset: this._getContentInset(),
       style: styles.matchParent,
     };

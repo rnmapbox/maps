@@ -1863,9 +1863,17 @@ open class RNMBXMapView(private val mContext: Context, var mManager: RNMBXMapVie
         changes.add(Property.ATTRIBUTION)
     }
 
+    private var mAttributionTintColor: Int? = null
+
+    fun setReactAttributionTintColor(color: Int?) {
+        mAttributionTintColor = color
+        changes.add(Property.ATTRIBUTION)
+    }
+
     private fun applyAttribution() {
         mapView?.attribution?.updateSettings {
             updateOrnament("attribution", mAttributionSettings, this.toGenericOrnamentSettings())
+            iconColor = mAttributionTintColor ?: getAttributionSettings().iconColor
         }
         workaroundToRelayoutChildOfMapView()
     }
